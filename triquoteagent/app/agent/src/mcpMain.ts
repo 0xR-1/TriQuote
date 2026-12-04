@@ -1,55 +1,3 @@
-/**
- * Single MCP seller agent entrypoint (the `--protocol MCP` peer to main.ts).
- *
- * This is the VALUABLE agent AND the SOLE key-holder/signer, serving its
- * seller surface over the **Model Context Protocol** instead of A2A. AWS
- * Bedrock AgentCore hosts MCP natively: it expects a streamable-HTTP MCP
- * server on `0.0.0.0:8000/mcp` and wraps the protocol (session isolation,
- * inbound OAuth/Cognito auth, scale-to-zero) exactly as it does for A2A.
- * There is no separate forwarding service — the agent IS the seller.
- *
- * MCP tools (all backed by signing.ts fixed code — NEVER LLM-callable):
- *
- *     negotiate      → read the FIXED list price → CLAMP to [min,max] → EIP-191 SIGN
- *                      the offer (no LLM). A message signature; no on-chain tx, no nonce.
- *     notify_funded  → verify the funded job carries THIS agent's signed quote →
- *                      produce the deliverable (LLM) → submitResult (SIGN + broadcast
- *                      on-chain) — all **synchronously within this one tool call**,
- *                      then return the on-chain result.
- *     + the read-only chain tools (wallet / balances / ERC-8004 / ERC-8183 /
- *       block / tx / contract-view), so an MCP client can inspect state.
- *
- * ## How delivery works under MCP (synchronous, ≤ ~15 min)
- *
- * A2A acks then finishes the work + on-chain `submit` in a background task
- * kept alive by reporting `HEALTHY_BUSY` to AgentCore's `/ping`. An MCP
- * server has no such hook (its only liveness is the platform's `/mcp/`
- * probe). So under MCP the documented long-running pattern is
- * **synchronous**: `notify_funded` does the whole verify → LLM work → submit
- * **inside the single tool invocation** (AgentCore allows a synchronous
- * request to run up to ~15 minutes), using MCP progress notifications as a
- * heartbeat to keep the connection alive across the steps. The runtime is
- * therefore **stateful** (per-session `StreamableHTTPServerTransport`,
- * routed by `Mcp-Session-Id`) so progress notifications work. Node's async
- * chain/signing calls never block the event loop, so the platform's
- * liveness probe stays responsive during the call.
- *
- * ## Boundaries (do NOT cross — they are the whole point)
- *
- * - ALL on-chain SIGNING is FIXED code in `signing.ts` — NEVER an
- *   MCP/LLM-callable signing tool. There is no raw `sign(...)` tool: only
- *   the bounded `negotiate` (sign a quote) and `notify_funded` (submit a
- *   verified, funded job) sign, and the LLM only produces the deliverable
- *   TEXT inside `notify_funded`.
- * - The price is a FIXED list price from studio.toml (clamped before signing).
- * - The chain tools exposed here are READ-ONLY.
- *
- * You own this file — specialise the work prompt / dispatch, but keep signing
- * bounded to these two ops and keep the read tools read-only.
- * In dual-face mode this file is imported as a library by dualMain.ts; main()
- * runs only when mcpMain itself is the selected entrypoint.
- */
-
 import { createHash, randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import {
@@ -118,12 +66,6 @@ function protocolFailure(scope: string, error: unknown): never {
   throw new Error("seller operation failed; retry later");
 }
 
-// ── Runtime secrets ───────────────────────────────────────────────────────────
-// Keep plaintext secrets OUT of agentcore.json. When BNBAGENT_RUNTIME_SECRET_ID
-// is set (deployed runtime), pull a JSON {ENV_NAME: value} blob from AWS
-// Secrets Manager into the process env BEFORE anything reads it. No-op
-// locally. In a deployed runtime the managed secret bundle is authoritative
-// and replaces any stale spec-level value left by an earlier revision.
 async function loadRuntimeSecrets(): Promise<void> {
   const secretId = process.env.BNBAGENT_RUNTIME_SECRET_ID;
   if (!secretId) {
@@ -151,10 +93,6 @@ async function loadRuntimeSecrets(): Promise<void> {
   }
 }
 
-/**
- * The project-wide default network (`[network].default`) — tool calls that
- * omit `network` fall back to it, never to a hardcoded name.
- */
 function defaultNetwork(): string {
   try {
     const cfg = loadStudioToml();
@@ -166,17 +104,13 @@ function defaultNetwork(): string {
   }
 }
 
-/**
- * Deliverable `generator` label: this seller's own name from studio.toml
- * `[project].name` (minus the `-agent` suffix). Best-effort.
- */
 function generatorTag(): string {
   let name = "";
   try {
     const cfg = loadStudioToml();
     name = String(((cfg.project ?? {}) as Record<string, unknown>).name ?? "");
   } catch {
-    // a metadata label must never break delivery
+
     return APP_NAME;
   }
   return name.endsWith("-agent")
@@ -215,23 +149,18 @@ function flatQuery(query: Record<string, unknown>): Record<string, string> {
   return out;
 }
 
-// ── LLM work hook (lazy: built on first authorized task) ─────────────────────
-// Deferred construction keeps negotiate and unpaid payment challenge paths from
-// building the model, and keeps this module importable without the provider
-// env until a deliverable is actually produced.
 export type McpRunWork = (
   prompt: string,
   context: { sessionId: string; abortSignal?: AbortSignal },
 ) => Promise<string>;
 
-/** The MCP delivery hook. Replace this builder for protocol-only projects. */
 export function buildRunWork(): McpRunWork {
   let run: McpRunWork | null = null;
   return async (prompt, context) => {
     if (run === null) {
       const { buildModel } = await import("./model.js");
       const { LLM_READ_TOOLS } = await import("./tools.js");
-      const model = buildModel(); // managed model w/ budget-gated LLM-credit auto-renew
+      const model = buildModel();
       run = async (p, { abortSignal: signal }) => {
         const result = await generateText({
           model,
@@ -246,10 +175,7 @@ export function buildRunWork(): McpRunWork {
             "NOT an API key; never reply that you cannot complete the task for " +
             "lack of an API key.",
           prompt: p,
-          // READ-ONLY chain tools; signing is never an LLM tool. To add
-          // PAID x402 fetch tools (bag x402 trust + x402-buyer recipe):
-          //   import { X402_BUYER_TOOLS } from "./x402Buyer.js";
-          //   tools: { ...LLM_READ_TOOLS, ...X402_BUYER_TOOLS },
+
           tools: LLM_READ_TOOLS,
           stopWhen: stepCountIs(8),
           abortSignal: signal,
@@ -261,25 +187,18 @@ export function buildRunWork(): McpRunWork {
   };
 }
 
-// ── MCP server ────────────────────────────────────────────────────────────────
-
-/** Normalise a job_id (`0x..` / decimal string / number) to int. */
 function parseJobId(raw: unknown): number {
   if (typeof raw === "number" && Number.isInteger(raw)) return raw;
   return Number(BigInt(String(raw).trim()));
 }
 
-// Commerce tools are NOT read-only (they sign / move on-chain state via fixed
-// signing.ts code). There is no raw signing tool — only these two bounded ops.
 const COMMERCE_ANNOTATIONS = { readOnlyHint: false, openWorldHint: true };
 const READONLY_ANNOTATIONS = { readOnlyHint: true, openWorldHint: true };
 
-/** MCP tool result: the JSON payload as text content (+ the log mirror). */
 function toolResult(payload: Record<string, unknown>) {
   return { content: [{ type: "text" as const, text: JSON.stringify(payload) }] };
 }
 
-/** The narrow `extra` surface the progress heartbeat needs. */
 interface ProgressExtra {
   _meta?: { progressToken?: string | number };
   sendNotification: (n: {
@@ -292,7 +211,6 @@ interface ProgressExtra {
   }) => Promise<void>;
 }
 
-/** Heartbeat: report step progress when the client sent a progressToken. */
 async function reportProgress(
   extra: ProgressExtra,
   progress: number,
@@ -308,14 +226,12 @@ async function reportProgress(
   });
 }
 
-/** Build the seller MCP server, gating commerce tools on the ERC-8183 rail. */
 export function buildMcpServer(
   opts: { commerceSkills?: boolean; runWork?: McpRunWork } = {},
 ): McpServer {
   const server = new McpServer({ name: "bnbagent-seller", version: "1.0.0" });
   const runWork = opts.runWork ?? buildRunWork();
 
-  // ── Commerce tools (signing is FIXED code in signing.ts) ──────────────────
   if (opts.commerceSkills !== false) {
     server.registerTool(
     "negotiate",
@@ -335,10 +251,7 @@ export function buildMcpServer(
       },
       annotations: COMMERCE_ANNOTATIONS,
     },
-    // Error contract (unified with the A2A executor): an unexpected fault
-    // becomes an MCP `isError` result with a generic public message; its full
-    // detail is logged server-side. Classified quota exhaustion is returned
-    // as a normal retry result and never as a fake quote.
+
     async ({ task_description, terms }) => {
       try {
         await limitCommerceOperation("negotiate");
@@ -397,10 +310,6 @@ export function buildMcpServer(
 
       const deadlineMs = Date.now() + deliveryTimeoutSeconds() * 1000;
 
-      // 1/4 — verify the funded job carries THIS agent's signed quote
-      // (eth_calls). Honour the `permanent` flag: a permanent failure is
-      // terminal ("rejected"); a transient one (chain read hiccup) is
-      // "retry" so the buyer re-calls.
       await reportProgress(extra, 1, 4);
       let verdict: { ok: boolean; reason: string; permanent: boolean };
       try {
@@ -409,7 +318,7 @@ export function buildMcpServer(
           Math.max(0.001, (deadlineMs - Date.now()) / 1000),
         );
       } catch (e) {
-        // a failed verify is transient; tell the buyer to retry
+
         log.error(`verify of job ${jid} failed`, e);
         return toolResult({
           status: "retry",
@@ -427,17 +336,13 @@ export function buildMcpServer(
         });
       }
 
-      // Bound only the cancellable work phase. Once submit starts, its
-      // broadcast outcome can be ambiguous: the request still has a total
-      // deadline, but a submit timeout is UNKNOWN and must be reconciled on
-      // chain rather than reported as safe to retry.
       const controller = new AbortController();
       let submitStarted = false;
       let res: { submitTx: string; deliverableUrl: string | null };
       try {
         const work = await withTimeout(
           (async () => {
-            // 2/4 — produce the deliverable (THE ONLY LLM CALL).
+
             await reportProgress(extra, 2, 4);
             const spec = await signing.jobSpec(jid);
             const task =
@@ -456,9 +361,6 @@ export function buildMcpServer(
           controller,
         );
 
-        // 3/4 — sign + broadcast submit (re-verifies FUNDED inside). Await
-        // the definitive result within the remaining request window. The
-        // opaque SDK operation cannot be cancelled after broadcast.
         await reportProgress(extra, 3, 4);
         const remainingSeconds = (deadlineMs - Date.now()) / 1000;
         if (remainingSeconds <= 0) {
@@ -493,7 +395,7 @@ export function buildMcpServer(
           e instanceof Error &&
           e.name === "SubmitPermanentlyUnsupportedError"
         ) {
-          // Deterministic for this wallet kind — submit can never succeed.
+
           return toolResult({
             status: "rejected",
             job_id: jid,
@@ -504,7 +406,6 @@ export function buildMcpServer(
         return protocolFailure(`delivery of job ${jid} failed`, e);
       }
 
-      // 4/4 — done
       await reportProgress(extra, 4, 4);
       return toolResult({
         status: "submitted",
@@ -516,7 +417,6 @@ export function buildMcpServer(
     );
   }
 
-  // ── Read-only chain tools ──────────────────────────────────────────────────
   const roConfig = <Name extends ReadToolName>(name: Name) => ({
     description: READ_TOOL_CATALOG[name].description,
     inputSchema: READ_TOOL_CATALOG[name].inputSchema,
@@ -639,22 +539,9 @@ export function buildMcpServer(
   return server;
 }
 
-// ── serving ───────────────────────────────────────────────────────────────────
-
-/**
- * Serve the MCP server as **stateful** streamable-HTTP on `/mcp` (the
- * AgentCore MCP contract: 0.0.0.0:8000/mcp; `AGENT_PORT` is the local
- * override). Stateful — one transport per `Mcp-Session-Id` — so progress
- * notifications during the multi-step `notify_funded` delivery reach the
- * caller; AgentCore routes the session to one microVM via the same header.
- */
 async function main(): Promise<void> {
   await loadRuntimeSecrets();
 
-  // Wallet material is NEVER bundled into the deploy artifact. `bag deploy`
-  // injects it via Secrets Manager and these calls (run once at cold start,
-  // before any signing) materialize it on disk. Each is a no-op for the
-  // other wallet kind and locally, where the wallet already lives on disk.
   ensureKeystoreMaterialized();
   ensureTwakMaterialized();
   await ensureAltanaSessionLoaded();
@@ -723,7 +610,7 @@ async function main(): Promise<void> {
         });
         return;
       }
-      // New session: stateful transport keyed by Mcp-Session-Id.
+
       const t = new StreamableHTTPServerTransport({
         sessionIdGenerator: () => randomUUID(),
         onsessioninitialized: (sid) => {
@@ -749,7 +636,6 @@ async function main(): Promise<void> {
   });
 }
 
-// Run only as an entrypoint, never on import (tests import buildMcpServer).
 const isMain =
   process.argv[1] !== undefined &&
   import.meta.url === pathToFileURL(process.argv[1]).href;

@@ -25,7 +25,6 @@ before(async () => {
   for (const i of [1, 2, 3, 4, 5]) await (await agentId.mint(await signers[i].getAddress())).wait();
 });
 
-// A write must fail either at estimation/send or on-chain (receipt status 0).
 const fails = (txPromise) => assert.rejects(async () => { const tx = await txPromise; const r = await tx.wait(); if (r.status !== 1) throw new Error('reverted'); });
 
 test('non-holders are rejected on every write', async () => {
@@ -84,8 +83,8 @@ test('one report per Agent ID per token, flag at threshold, retract works', asyn
 });
 
 test('routeAllowed applies grade, shield and community flags', async () => {
-  const a1 = await signers[1].getAddress(); // custom shield: 80 bps, caution allowed
-  const a4 = await signers[4].getAddress(); // default shield: 150 bps, no caution
+  const a1 = await signers[1].getAddress();
+  const a4 = await signers[4].getAddress();
   const check = async (a, t, g, p) => {
     const [ok, reason] = await shield.routeAllowed(a, t, g, p);
     return [ok, Number(reason)];
@@ -96,7 +95,7 @@ test('routeAllowed applies grade, shield and community flags', async () => {
   assert.deepEqual(await check(a1, SPYon, Grade.CAUTION, 50), [true, 0]);
   assert.deepEqual(await check(a1, SPYon, Grade.SAFE, 81), [false, 3]);
   assert.deepEqual(await check(a4, SPYon, Grade.SAFE, 149), [true, 0]);
-  assert.deepEqual(await check(a1, SPYx, Grade.SAFE, 0), [false, 4]); // flagged by 3 Agent IDs
+  assert.deepEqual(await check(a1, SPYx, Grade.SAFE, 0), [false, 4]);
 });
 
 test('member count tracks distinct Agent ID holders', async () => {

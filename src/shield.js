@@ -1,5 +1,3 @@
-// TriQuote Shield client: reads the on-chain Shield on BNB Chain and builds Agentic Wallet
-// contract calls (baw contract-call preview → user confirms → execute). No dependencies.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { runBaw } from "./baw.js";
@@ -10,19 +8,19 @@ export const GRADE_CODES = { SAFE: 0, CAUTION: 1, TOXIC: 2, SUSPECT: 3 };
 export const ROUTE_BLOCK_REASONS = ["ok", "toxic or suspect grade", "caution not allowed by shield", "premium above shield limit", "flagged by Agent ID holders"];
 
 const SELECTORS = {
-  setShield: "0xae174c8d",        // setShield(uint16,bool)
-  recordCheck: "0x989ea877",      // recordCheck(address,uint8,int32,uint64,bytes32)
-  reportToxic: "0x98269ad9",      // reportToxic(address,int32,bytes32)
-  retractReport: "0xd2440e1c",    // retractReport(address)
-  shieldOf: "0x214c3696",         // shieldOf(address)
-  isFlagged: "0xfef48a99",        // isFlagged(address)
-  reportCount: "0x35ca0003",      // reportCount(address)
-  checksBy: "0xa8d77efd",         // checksBy(address)
-  toxicCaughtBy: "0x627ad80d",    // toxicCaughtBy(address)
-  memberCount: "0x11aee380",      // memberCount()
-  totalChecks: "0x162e2264",      // totalChecks()
-  totalToxicBlocked: "0xd7a3ee2b",// totalToxicBlocked()
-  totalReports: "0xb00eba4f"      // totalReports()
+  setShield: "0xae174c8d",
+  recordCheck: "0x989ea877",
+  reportToxic: "0x98269ad9",
+  retractReport: "0xd2440e1c",
+  shieldOf: "0x214c3696",
+  isFlagged: "0xfef48a99",
+  reportCount: "0x35ca0003",
+  checksBy: "0xa8d77efd",
+  toxicCaughtBy: "0x627ad80d",
+  memberCount: "0x11aee380",
+  totalChecks: "0x162e2264",
+  totalToxicBlocked: "0xd7a3ee2b",
+  totalReports: "0xb00eba4f"
 };
 
 export function shieldAddress() {
@@ -36,8 +34,6 @@ export function shieldAddress() {
     return null;
   }
 }
-
-// ---------------------------------------------------------------- ABI encoding
 
 const isAddress = (value) => /^0x[0-9a-fA-F]{40}$/.test(String(value));
 const word = (hex) => hex.padStart(64, "0");
@@ -100,8 +96,6 @@ export function encodeRetractReport(token) {
   return SELECTORS.retractReport + encAddress(token);
 }
 
-// ---------------------------------------------------------------- reads (public RPC)
-
 async function ethCall(to, data) {
   const response = await fetch(BSC_RPC, {
     method: "POST",
@@ -145,9 +139,6 @@ export async function readStats(agent, address = shieldAddress()) {
   return stats;
 }
 
-// ---------------------------------------------------------------- applying the shield to a route summary
-
-/** Same rules as TriQuoteShield.routeAllowed, applied off-chain to every quote of a summary. */
 export function routeVerdict(quote, shield, flags) {
   if (!quote.available) {
     return { allowed: false, reason: null };
@@ -176,7 +167,6 @@ export function applyShield(summary, shield, flags) {
   return { ...summary, quotes, available, best: available[0] ?? null, shieldApplied: shield };
 }
 
-/** The route worth recording on-chain: the worst blocked route if one was caught, else the chosen one. */
 export function receiptRoute(summary) {
   const blocked = [...(summary.toxic ?? []), ...(summary.suspect ?? [])].sort((a, b) => Math.abs(b.premiumBps ?? 0) - Math.abs(a.premiumBps ?? 0));
   if (blocked[0]) {
@@ -202,8 +192,6 @@ export function evidenceOf(summary, quote) {
   };
 }
 
-// ---------------------------------------------------------------- Agentic Wallet calls
-
 export async function agentWalletAddress() {
   const result = await runBaw(["wallet", "address"]);
   const row = (result.data?.addresses ?? []).find((entry) => String(entry.binanceChainId) === "56");
@@ -218,12 +206,6 @@ export function executeCall(requestId) {
   return runBaw(["contract-call", "execute", "--requestId", requestId]);
 }
 
-// ---------------------------------------------------------------- published verdicts (for agents without the CLI)
-
-/**
- * Turns scan rows into a public verdict file: one entry per ticker with every route's grade and
- * ready-to-preview calldata, so any Agentic Wallet agent (e.g. Binance AI Pro) can act with plain baw.
- */
 export function buildVerdicts(rows, { scannedAt, shield = shieldAddress() } = {}) {
   const tickers = rows.filter((row) => row.quotes?.some((quote) => quote.available)).map((row) => {
     const picked = receiptRoute(row);

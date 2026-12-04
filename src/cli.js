@@ -327,8 +327,6 @@ async function commandBuy(positional, flags) {
   process.exitCode = 1;
 }
 
-// ------------------------------------------------------------------ TriQuote Shield (on-chain, Agent ID)
-
 async function resolveAgent(flags) {
   if (flags.from) {
     return flags.from;
@@ -340,7 +338,6 @@ async function resolveAgent(flags) {
   return address;
 }
 
-/** Applies the agent's on-chain shield and the community flags to a route summary (skipped with --no-shield). */
 async function withShield(summary, flags) {
   if (flags["no-shield"] || !shieldAddress() || !summary.quotes?.length) {
     return summary;
@@ -471,7 +468,6 @@ async function commandShield(positional, flags) {
       return;
     }
     case "publish": {
-      // Fresh scan → public verdict file with ready calldata for agents that only have baw.
       const out = flags.out ?? join(PROJECT_ROOT, "docs", "verdicts.json");
       const snapshot = flags["from-snapshot"] ? JSON.parse(await (await import("node:fs/promises")).readFile(flags["from-snapshot"], "utf8")) : null;
       const rows = snapshot

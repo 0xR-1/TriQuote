@@ -1,5 +1,3 @@
-// Checks the dependency-free client in src/shield.js against ethers' ABI encoder and against a
-// deployed Shield (ganache), using the real SPY quotes recorded on BSC mainnet on 10 Oct 2026.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -47,11 +45,9 @@ test('receipt records the toxic route that was blocked', () => {
 test('shield limits and community flags re-pick the route', () => {
   const loose = { maxPremiumBps: 150, allowCaution: false };
   assert.equal(applyShield(spy, loose, {}).best.symbol, spy.best.symbol);
-  // SPYon (best) flagged by Agent ID holders -> next safe issuer is used
   const flagged = applyShield(spy, loose, { [spy.best.address.toLowerCase()]: { flagged: true, reports: 3 } });
   assert.notEqual(flagged.best.symbol, spy.best.symbol);
   assert.equal(flagged.quotes.find((q) => q.symbol === spy.best.symbol).shield.reason, 4);
-  // toxic route can never be allowed, whatever the shield
   assert.equal(applyShield(spy, { maxPremiumBps: 2000, allowCaution: true }, {}).quotes.find((q) => q.symbol === 'SPYx').shield.allowed, false);
 });
 

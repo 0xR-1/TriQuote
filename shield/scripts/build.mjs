@@ -1,5 +1,3 @@
-// Compiles the Shield (and the test-only mock) with solc 0.8.24, EVM "paris", optimizer 200 runs.
-// Output: build/<Contract>.json with abi + bytecode, and build/standard-input.json for BscScan verification.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +32,6 @@ for (const [file, contracts] of Object.entries(out.contracts)) {
   }
 }
 
-// Standard JSON input with only the Shield, for "Solidity (Standard-Json-Input)" verification on BscScan.
 const verifyInput = {
   language: 'Solidity',
   sources: { 'contracts/TriQuoteShield.sol': { content: sources['contracts/TriQuoteShield.sol'] } },

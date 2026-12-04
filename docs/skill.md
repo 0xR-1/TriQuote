@@ -10,7 +10,7 @@ The same US stock trades on BNB Chain as several tokens (bStocks `SPYB`, Ondo `S
 
 TriQuote Shield is a contract on BNB Chain where **Agent ID holders** publish their trading limits, record the route checks they ran, and report toxic routes. One Agent ID = one report per route, so fake wallets cannot flood it. A route reported by 3 different Agent IDs is flagged for everyone.
 
-- Shield contract (BNB Chain, 56): `0x0A959e3cA567F0CFF3d58d86F54323caAC328101`
+- Shield contract (BNB Chain, 56): `0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44`
 - Verdicts (latest TriQuote scan, with ready calldata): `https://0xr-1.github.io/TriQuote/verdicts.json`
 - The contract has no owner, takes no BNB (`value` is always `0`), asks for no approvals and never moves funds.
 
@@ -24,7 +24,7 @@ TriQuote Shield is a contract on BNB Chain where **Agent ID holders** publish th
 Every write uses the same two steps:
 
 ```bash
-baw contract-call preview --binanceChainId 56 --from <FROM> --to 0x0A959e3cA567F0CFF3d58d86F54323caAC328101 --value 0 --inputData <INPUT_DATA> --json
+baw contract-call preview --binanceChainId 56 --from <FROM> --to 0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44 --value 0 --inputData <INPUT_DATA> --json
 # show the user what the preview says (parsedTx, balance/approval changes, risks) and ask for an explicit yes
 baw contract-call execute --requestId <requestId from preview> --json
 ```

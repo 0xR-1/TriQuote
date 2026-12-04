@@ -1,6 +1,6 @@
 {
   "network": "BNB Smart Chain mainnet (chainId 56)",
-  "address": "0x0A959e3cA567F0CFF3d58d86F54323caAC328101",
+  "address": "0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44",
   "status": "predicted CREATE2 address, deployment pending",
   "deployer": "Arachnid deterministic deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C, called from the project's Binance Agentic Wallet",
   "salt": "keccak256(\"TriQuoteShield-v1\")",

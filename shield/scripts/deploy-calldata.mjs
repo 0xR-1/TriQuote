@@ -1,5 +1,3 @@
-// Builds the CREATE2 deployment for the Agentic Wallet: one contract call to the public deterministic
-// deployer (Arachnid, 0x4e59b448...), so the Shield is deployed from your own Agentic Wallet with no private key export.
 import fs from 'node:fs';
 import { ethers } from 'ethers';
 

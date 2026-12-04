@@ -1,4 +1,3 @@
-/** Shared descriptions and Zod input shapes for AI SDK and MCP read tools. */
 import { z } from "zod";
 
 const network = z

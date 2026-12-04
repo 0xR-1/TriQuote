@@ -28,7 +28,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 2. TriQuote CLI: `triquote shield set --max-bps 100`, `triquote shield check SPY`, `triquote shield report SPY`, `triquote shield status`. Each write prints a preview; nothing is sent without `triquote shield execute <requestId> --confirm`.
 3. `triquote best` and `triquote buy` read the caller's shield and the community flags before routing (`--no-shield` to skip).
 
-**Deployment.** BNB Chain mainnet, `0x0A959e3cA567F0CFF3d58d86F54323caAC328101` (CREATE2 through the public deterministic deployer, from the project's Agentic Wallet; see [`shield/deployment.json`](shield/deployment.json)). Agent ID registry: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
+**Deployment.** BNB Chain mainnet, `0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44` (CREATE2 through the public deterministic deployer, from the project's Agentic Wallet; see [`shield/deployment.json`](shield/deployment.json)). Agent ID registry: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
 
 **Owner permissions: none.** No owner, admin, upgrade or pause. No payable function, so the contract cannot receive or hold BNB. No approvals, no transfers, no minting, no fees. Solidity 0.8.24, optimizer 200 runs, EVM `paris`, MIT.
 
