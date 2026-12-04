@@ -1,15 +1,3 @@
-/**
- * Application-level quotas for the three public seller operations.
- *
- * A process-wide bucket is always enforced, including when the hosting
- * platform exposes no trustworthy caller identity. A second per-caller
- * bucket is enabled only when the operator names a header that its trusted
- * edge sets after stripping caller-supplied values. Request payload fields
- * and forwarded IP headers are deliberately never treated as identities.
- * The defaults are process-local; multi-replica owners can inject async
- * shared limiters without making that infrastructure mandatory.
- */
-
 import { AsyncLocalStorage } from "node:async_hooks";
 import { RateLimitExceeded, SlidingWindowLimiter } from "@bnbagent/sdk/utils";
 import type { NextFunction, Request, Response } from "express";
@@ -23,7 +11,7 @@ const DEFAULT_MAX_CALLERS = 10_000;
 const SHARED_LIMITER_TIMEOUT_MS = 5_000;
 
 export interface CommerceRateLimiter {
-  /** Consume one request; honor cancellation and reject denied requests. */
+
   check(key: string, signal?: AbortSignal): void | Promise<void>;
 }
 
@@ -41,7 +29,6 @@ let cached: CachedLimiters | undefined;
 let injected: CommerceRateLimiters | undefined;
 let warnedProcessLocal = false;
 
-/** Replace process-local counters with application-owned shared limiters. */
 export function setCommerceRateLimiters(
   value: CommerceRateLimiters | null,
 ): void {
@@ -144,7 +131,6 @@ function trustedCaller(headers: Request["headers"]): string | undefined {
   return value;
 }
 
-/** Carry only an operator-configured, edge-authenticated identity. */
 export function withTrustedCaller<T>(
   headers: Request["headers"],
   work: () => T,
@@ -152,7 +138,6 @@ export function withTrustedCaller<T>(
   return callerContext.run(trustedCaller(headers), work);
 }
 
-/** Express middleware that makes the trusted identity available to handlers. */
 export function requestLimitContext(
   req: Request,
   _res: Response,
@@ -161,7 +146,6 @@ export function requestLimitContext(
   withTrustedCaller(req.headers, next);
 }
 
-/** Consume both the mandatory process bucket and optional caller bucket. */
 export async function limitCommerceOperation(
   operation: CommerceOperation,
 ): Promise<void> {

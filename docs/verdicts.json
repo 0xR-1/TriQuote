@@ -1,0 +1,431 @@
+{
+  "shield": "0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44",
+  "chainId": 56,
+  "agentIdRegistry": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+  "scannedAt": "2026-10-10T22:57:32.630Z",
+  "setShieldPresets": {
+    "strict": {
+      "maxPremiumBps": 50,
+      "allowCaution": false,
+      "inputData": "0xae174c8d00000000000000000000000000000000000000000000000000000000000000320000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "standard": {
+      "maxPremiumBps": 100,
+      "allowCaution": false,
+      "inputData": "0xae174c8d00000000000000000000000000000000000000000000000000000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "relaxed": {
+      "maxPremiumBps": 200,
+      "allowCaution": true,
+      "inputData": "0xae174c8d00000000000000000000000000000000000000000000000000000000000000c80000000000000000000000000000000000000000000000000000000000000001"
+    }
+  },
+  "tickers": [
+    {
+      "ticker": "SPY",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:24.118Z",
+      "reference": 780.155,
+      "best": {
+        "symbol": "SPYon",
+        "issuer": "Ondo",
+        "token": "0x6a708ead771238919d85930b5a0f10454e1c331a",
+        "premiumBps": -74
+      },
+      "routes": [
+        {
+          "symbol": "SPYon",
+          "issuer": "Ondo",
+          "token": "0x6a708ead771238919d85930b5a0f10454e1c331a",
+          "grade": "SAFE",
+          "premiumBps": -74,
+          "reasons": []
+        },
+        {
+          "symbol": "SPYx",
+          "issuer": "xStocks",
+          "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+          "grade": "TOXIC",
+          "premiumBps": 104225,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER",
+            "MULTIPLIER_MISMATCH"
+          ]
+        },
+        {
+          "symbol": "SPYB",
+          "issuer": "bStocks",
+          "token": "0x7138b48df7d98d7e3cc221bfe7192d0a178182d8",
+          "grade": "SAFE",
+          "premiumBps": -28,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": 4.565508284490788,
+      "recordCheck": {
+        "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+        "symbol": "SPYx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea87700000000000000000000000090a2a4c76b5d8c0bc892a69ea28aa775a8f2dd480000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000001972100000000000000000000000000000000000000000000000000000000000001f42eedbcaf21adf161f49930f28dd43dfebb2e0f99afa8b0e77a8e580f1ff680eb"
+      },
+      "reportToxic": [
+        {
+          "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+          "symbol": "SPYx",
+          "premiumBps": 104225,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER",
+            "MULTIPLIER_MISMATCH"
+          ],
+          "inputData": "0x98269ad900000000000000000000000090a2a4c76b5d8c0bc892a69ea28aa775a8f2dd4800000000000000000000000000000000000000000000000000000000000197212eedbcaf21adf161f49930f28dd43dfebb2e0f99afa8b0e77a8e580f1ff680eb"
+        }
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:16.643Z",
+      "reference": 534.395,
+      "best": {
+        "symbol": "MSFTon",
+        "issuer": "Ondo",
+        "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
+        "premiumBps": -37
+      },
+      "routes": [
+        {
+          "symbol": "MSFTon",
+          "issuer": "Ondo",
+          "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
+          "grade": "SAFE",
+          "premiumBps": -37,
+          "reasons": []
+        },
+        {
+          "symbol": "MSFTB",
+          "issuer": "bStocks",
+          "token": "0x80106cb3ead06659a5ad19df39d9b4733863b9b0",
+          "grade": "SAFE",
+          "premiumBps": 7,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
+        "symbol": "MSFTon",
+        "grade": "SAFE",
+        "inputData": "0x989ea8770000000000000000000000006bfe75d1ad432050ea973c3a3dcd88f02e2444c30000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdb00000000000000000000000000000000000000000000000000000000000001f436abe1e3b2379e6999acb8bfacd3ee840bd0bfab726079c5cbbca3ce821aa1a2"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "COIN",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:29.393Z",
+      "reference": 181.145,
+      "best": {
+        "symbol": "COINB",
+        "issuer": "bStocks",
+        "token": "0x585bde7c54abb5ccd7791f923d6c2187635f3952",
+        "premiumBps": -13
+      },
+      "routes": [
+        {
+          "symbol": "COINon",
+          "issuer": "Ondo",
+          "token": "0xf8589b526fdd65f7f301c605a6e04f0f1b4b3620",
+          "grade": "SAFE",
+          "premiumBps": 21,
+          "reasons": []
+        },
+        {
+          "symbol": "COINB",
+          "issuer": "bStocks",
+          "token": "0x585bde7c54abb5ccd7791f923d6c2187635f3952",
+          "grade": "SAFE",
+          "premiumBps": -13,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x585bde7c54abb5ccd7791f923d6c2187635f3952",
+        "symbol": "COINB",
+        "grade": "SAFE",
+        "inputData": "0x989ea877000000000000000000000000585bde7c54abb5ccd7791f923d6c2187635f39520000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff300000000000000000000000000000000000000000000000000000000000001f484a7363997cc3ad7a32088c32e3f688ab013b120fdb5b35ef62c1c488d56bd64"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "TSLA",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:09.326Z",
+      "reference": 382.825,
+      "best": {
+        "symbol": "TSLAB",
+        "issuer": "bStocks",
+        "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
+        "premiumBps": -1
+      },
+      "routes": [
+        {
+          "symbol": "TSLAon",
+          "issuer": "Ondo",
+          "token": "0x2494b603319d4d9f9715c9f4496d9e0364b59d93",
+          "grade": "SAFE",
+          "premiumBps": 21,
+          "reasons": []
+        },
+        {
+          "symbol": "TSLAB",
+          "issuer": "bStocks",
+          "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
+          "grade": "SAFE",
+          "premiumBps": -1,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
+        "symbol": "TSLAB",
+        "grade": "SAFE",
+        "inputData": "0x989ea8770000000000000000000000005b1910eaad6450e50f816082aa078c41f10c292f0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000001f4bfce79595f90051b095c6cd119c3251f22f96915f71356917e642db6b805f762"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "META",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:16.997Z",
+      "reference": 718.905,
+      "best": {
+        "symbol": "METAon",
+        "issuer": "Ondo",
+        "token": "0xd7df5863a3e742f0c767768cdfcb63f09e0422f6",
+        "premiumBps": -8
+      },
+      "routes": [
+        {
+          "symbol": "METAon",
+          "issuer": "Ondo",
+          "token": "0xd7df5863a3e742f0c767768cdfcb63f09e0422f6",
+          "grade": "SAFE",
+          "premiumBps": -8,
+          "reasons": []
+        },
+        {
+          "symbol": "METAB",
+          "issuer": "bStocks",
+          "token": "0x7425889fe94f9d693e8daefe88bcced6acfef4c0",
+          "grade": "SAFE",
+          "premiumBps": 13,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0xd7df5863a3e742f0c767768cdfcb63f09e0422f6",
+        "symbol": "METAon",
+        "grade": "SAFE",
+        "inputData": "0x989ea877000000000000000000000000d7df5863a3e742f0c767768cdfcb63f09e0422f60000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff800000000000000000000000000000000000000000000000000000000000001f4c36b4360bf9d716d6a18a7cb5d633f8530dcae59786aeab005e1ece3483ef959"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "NVDA",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:09.484Z",
+      "reference": 230.695,
+      "best": {
+        "symbol": "NVDAB",
+        "issuer": "bStocks",
+        "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+        "premiumBps": -12
+      },
+      "routes": [
+        {
+          "symbol": "NVDAon",
+          "issuer": "Ondo",
+          "token": "0xa9ee28c80f960b889dfbd1902055218cba016f75",
+          "grade": "SAFE",
+          "premiumBps": 7,
+          "reasons": []
+        },
+        {
+          "symbol": "NVDAB",
+          "issuer": "bStocks",
+          "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+          "grade": "SAFE",
+          "premiumBps": -12,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+        "symbol": "NVDAB",
+        "grade": "SAFE",
+        "inputData": "0x989ea87700000000000000000000000002fca66c1d1afb4e2a7884261eb00f63598a74360000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff400000000000000000000000000000000000000000000000000000000000001f4a47b5fa8af0ff40104e6f4dd2d7a014a87a0fa87e1150e7bfa018334acdee097"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "QQQ",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:24.331Z",
+      "reference": 751.735,
+      "best": {
+        "symbol": "QQQon",
+        "issuer": "Ondo",
+        "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
+        "premiumBps": -21
+      },
+      "routes": [
+        {
+          "symbol": "QQQon",
+          "issuer": "Ondo",
+          "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
+          "grade": "SAFE",
+          "premiumBps": -21,
+          "reasons": []
+        },
+        {
+          "symbol": "QQQB",
+          "issuer": "bStocks",
+          "token": "0x205812cdbed920aff76c6580abd681a46d11efc7",
+          "grade": "SAFE",
+          "premiumBps": -10,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
+        "symbol": "QQQon",
+        "grade": "SAFE",
+        "inputData": "0x989ea8770000000000000000000000000cde6936d305d5b34667fc46425e852efd73559a0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeb00000000000000000000000000000000000000000000000000000000000001f428f535bbd94f6bde6cdb7b6d70f6a6144d27ed43950806dc94f5679bc41eac5d"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "AAPL",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:09.570Z",
+      "reference": 336.405,
+      "best": {
+        "symbol": "AAPLon",
+        "issuer": "Ondo",
+        "token": "0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4",
+        "premiumBps": -15
+      },
+      "routes": [
+        {
+          "symbol": "AAPLon",
+          "issuer": "Ondo",
+          "token": "0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4",
+          "grade": "SAFE",
+          "premiumBps": -15,
+          "reasons": []
+        },
+        {
+          "symbol": "AAPLB",
+          "issuer": "bStocks",
+          "token": "0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a",
+          "grade": "SAFE",
+          "premiumBps": -6,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4",
+        "symbol": "AAPLon",
+        "grade": "SAFE",
+        "inputData": "0x989ea877000000000000000000000000390a684ef9cade28a7ad0dfa61ab1eb3842618c40000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff100000000000000000000000000000000000000000000000000000000000001f423a3faf90a4a0a1602cdaf99ba6f4386fabe596136f5ff91ed8ea34e9f7263ed"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "AMZN",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:23.039Z",
+      "reference": 262.33,
+      "best": {
+        "symbol": "AMZNB",
+        "issuer": "bStocks",
+        "token": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
+        "premiumBps": 16
+      },
+      "routes": [
+        {
+          "symbol": "AMZNon",
+          "issuer": "Ondo",
+          "token": "0x4553cfe1c09f37f38b12dc509f676964e392f8fc",
+          "grade": "SAFE",
+          "premiumBps": 20,
+          "reasons": []
+        },
+        {
+          "symbol": "AMZNB",
+          "issuer": "bStocks",
+          "token": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
+          "grade": "SAFE",
+          "premiumBps": 16,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
+        "symbol": "AMZNB",
+        "grade": "SAFE",
+        "inputData": "0x989ea8770000000000000000000000001a4b499833a79a09ad7cf1d42d7dacf71e92eb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001f48241451c3a7e0f72fb02683878673754a4fa201930fcd5f22159156365fa950b"
+      },
+      "reportToxic": []
+    },
+    {
+      "ticker": "GOOGL",
+      "usdtAmount": 5,
+      "quotedAt": "2026-10-10T22:57:17.386Z",
+      "reference": 351.565,
+      "best": {
+        "symbol": "GOOGLB",
+        "issuer": "bStocks",
+        "token": "0x3f53de71c126bdabae20f9cd64848d317f6c3238",
+        "premiumBps": -7
+      },
+      "routes": [
+        {
+          "symbol": "GOOGLon",
+          "issuer": "Ondo",
+          "token": "0x091fc7778e6932d4009b087b191d1ee3bac5729a",
+          "grade": "SAFE",
+          "premiumBps": -5,
+          "reasons": []
+        },
+        {
+          "symbol": "GOOGLB",
+          "issuer": "bStocks",
+          "token": "0x3f53de71c126bdabae20f9cd64848d317f6c3238",
+          "grade": "SAFE",
+          "premiumBps": -7,
+          "reasons": []
+        }
+      ],
+      "lossAvoidedUsd": null,
+      "recordCheck": {
+        "token": "0x3f53de71c126bdabae20f9cd64848d317f6c3238",
+        "symbol": "GOOGLB",
+        "grade": "SAFE",
+        "inputData": "0x989ea8770000000000000000000000003f53de71c126bdabae20f9cd64848d317f6c32380000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff900000000000000000000000000000000000000000000000000000000000001f4e6b38e23289404532f71c95ed05fa02f354bebcf7eb641dcce7640d8a0ab9672"
+      },
+      "reportToxic": []
+    }
+  ]
+}
