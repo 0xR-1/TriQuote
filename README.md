@@ -4,7 +4,41 @@
 
 TriQuote is a best-execution router and toxic-quote shield for tokenized US stocks on BNB Smart Chain. For any ticker it quotes every issuer that lists it — **bStocks**, **Ondo** and **xStocks** — through **Binance Agentic Wallet**, normalizes each quote by the token's live share multiplier, checks it against an independent reference price, blocks toxic fills, and routes the order to the cheapest safe issuer.
 
-Built for **BNB Hack: Tokenized Stocks Edition**.
+> **Agent ID Hackathon entry (Binance Wallet × BNB Chain): [TriQuote Shield](#triquote-shield-agent-id).** TriQuote was first built for BNB Hack: Tokenized Stocks Edition (Oct 2026). Shield, the on-chain Agent ID layer below, is new for the Agent ID Hackathon.
+
+## TriQuote Shield (Agent ID)
+
+**Site:** <https://0xr-1.github.io/TriQuote/> · **Agent skill:** [`docs/skill.md`](docs/skill.md) · **Contract:** [`shield/contracts/TriQuoteShield.sol`](shield/contracts/TriQuoteShield.sol)
+
+AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. TriQuote showed that a quote can come back as a normal success at ~11.5× the real stock price. A check that runs on one machine protects one agent. **Shield puts the check on-chain, under Agent ID**, so every agent's limits, checks and warnings are public and cannot be faked by fresh wallets.
+
+| Function | Who | What it does |
+|---|---|---|
+| `setShield(maxPremiumBps, allowCaution)` | Agent ID holder | Publishes the agent's trading limits. TriQuote `best` and `buy` enforce them before any route is used. |
+| `recordCheck(token, grade, premiumBps, usdtInCents, quoteHash)` | Agent ID holder | On-chain receipt of a pre-trade route check under the agent's identity, counting toxic routes caught. |
+| `reportToxic(token, premiumBps, evidenceHash)` | Agent ID holder | One report per Agent ID per route token. At 3 reports the route is flagged and TriQuote skips it for every agent. |
+| `retractReport(token)` | the reporter | Withdraws one's own report. |
+| `routeAllowed(agent, token, grade, premiumBps)` | anyone (view) | The same rule TriQuote applies off-chain: grade, shield limits, community flag. |
+
+**Why Agent ID is the core, not a gate on the side.** Community flags only work if a vote cannot be bought. An Agent ID is one per user and non-transferable, so "3 reports from 3 Agent IDs" means three real agents saw the same toxic route. Without Agent ID the report system would be open to Sybil attacks and could not exist.
+
+**How agents use it.** Agent ID holders act through their Agentic Wallet, so Shield is agent-first:
+
+1. Binance AI Pro, or any agent with the Agentic Wallet skill: *"Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet."* The agent uses ready calldata from the public [`docs/verdicts.json`](docs/verdicts.json) with `baw contract-call preview` → user approves → `execute`.
+2. TriQuote CLI: `triquote shield set --max-bps 100`, `triquote shield check SPY`, `triquote shield report SPY`, `triquote shield status`. Each write prints a preview; nothing is sent without `triquote shield execute <requestId> --confirm`.
+3. `triquote best` and `triquote buy` read the caller's shield and the community flags before routing (`--no-shield` to skip).
+
+**Deployment.** BNB Chain mainnet, `0x0A959e3cA567F0CFF3d58d86F54323caAC328101` (CREATE2 through the public deterministic deployer, from the project's Agentic Wallet; see [`shield/deployment.json`](shield/deployment.json)). Agent ID registry: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
+
+**Owner permissions: none.** No owner, admin, upgrade or pause. No payable function, so the contract cannot receive or hold BNB. No approvals, no transfers, no minting, no fees. Solidity 0.8.24, optimizer 200 runs, EVM `paris`, MIT.
+
+**Safety red lines.** No QR or pairing-code login on any page; the site only reads public chain data. Every write is a preview the user approves in their own wallet; the skill forbids executing without an explicit yes. No seed phrases, private keys, API secrets or pairing codes are collected. Agent ID is used for identity and Sybil resistance, never to look up other people's wallets by name. Trading pages carry a risk warning, and nothing promises a return. The name uses neither "Binance" nor "BNB".
+
+**Tests.** `cd shield && npm install && npm test`: 12 tests compile the contract and run it on a local chain with a stand-in Agent ID registry, including the real 10 Oct 2026 SPY quotes and a check that the CLI's dependency-free calldata matches the ABI encoder.
+
+---
+
+## TriQuote (the routing engine)
 
 ![TriQuote live dashboard on BSC mainnet at a 100 USDT order size: SPYx blocked as TOXIC, MSFT held as CAUTION, Ondo and bStocks routed](docs/dashboard-live.png)
 

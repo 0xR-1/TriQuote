@@ -1,0 +1,39 @@
+{
+  "contractName": "MockAgentID",
+  "sourceName": "test/MockAgentID.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "balanceOf",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "to",
+          "type": "address"
+        }
+      ],
+      "name": "mint",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x608060405234801561001057600080fd5b5060f48061001f6000396000f3fe6080604052348015600f57600080fd5b506004361060325760003560e01c80636a62784214603757806370a08231146061575b600080fd5b605f60423660046090565b6001600160a01b0316600090815260208190526040902060019055565b005b607e606c3660046090565b60006020819052908152604090205481565b60405190815260200160405180910390f35b60006020828403121560a157600080fd5b81356001600160a01b038116811460b757600080fd5b939250505056fea2646970667358221220cc59815f2e7d49be44a596cbe29afc4a5c591ae166e74fed0749cd7b49c5e60b64736f6c63430008180033"
+}

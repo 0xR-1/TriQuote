@@ -6,6 +6,10 @@ import { fileURLToPath } from "node:url";
 import { quoteTicker, scan, TOXIC_PREMIUM_BPS, SUSPECT_DISCOUNT_BPS, PEER_OUTLIER_BPS, MULTIPLIER_MISMATCH_BPS } from "./router.js";
 import { submitSwap, tokenBalance, waitForTerminalOrder, walletStatus } from "./baw.js";
 import { USDT_BSC } from "./registry.js";
+import {
+  agentWalletAddress, applyShield, encodeRecordCheck, encodeReportToxic, encodeRetractReport, encodeSetShield,
+  buildVerdicts, evidenceOf, executeCall, fingerprint, previewCall, readFlags, readShield, readStats, receiptRoute, shieldAddress
+} from "./shield.js";
 
 const MAX_TRADE_USDT = 5;
 export const DEFAULT_SLIPPAGE_PERCENT = 1;
@@ -186,7 +190,7 @@ async function commandBest(positional, flags) {
   if (!ticker) {
     throw new Error("Usage: node src/cli.js best <TICKER> [--usdt 5]");
   }
-  const summary = await quoteTicker(ticker, Number(flags.usdt ?? 5), { allowCaution: Boolean(flags["allow-caution"]) });
+  const summary = await withShield(await quoteTicker(ticker, Number(flags.usdt ?? 5), { allowCaution: Boolean(flags["allow-caution"]) }), flags);
   if (flags.json) {
     console.log(JSON.stringify(summary, null, 2));
     return;
@@ -246,7 +250,7 @@ async function commandBuy(positional, flags) {
   if (!status.success || status.data?.status !== "CONNECTED") {
     throw new Error("Agentic Wallet is not connected. Run: baw auth signin --json");
   }
-  const summary = await quoteTicker(ticker, usdtAmount, { allowCaution: Boolean(flags["allow-caution"]) });
+  const summary = await withShield(await quoteTicker(ticker, usdtAmount, { allowCaution: Boolean(flags["allow-caution"]) }), flags);
   printTickerSummary(summary);
   if (!summary.best) {
     const flagged = (summary.toxic?.length ?? 0) + (summary.suspect?.length ?? 0) + (summary.caution?.length ?? 0);
@@ -323,13 +327,196 @@ async function commandBuy(positional, flags) {
   process.exitCode = 1;
 }
 
-const COMMANDS = { scan: commandScan, best: commandBest, buy: commandBuy };
+// ------------------------------------------------------------------ TriQuote Shield (on-chain, Agent ID)
+
+async function resolveAgent(flags) {
+  if (flags.from) {
+    return flags.from;
+  }
+  const address = await agentWalletAddress();
+  if (!address) {
+    throw new Error("Could not read the Agentic Wallet BSC address. Run: baw auth signin --json, or pass --from <address>");
+  }
+  return address;
+}
+
+/** Applies the agent's on-chain shield and the community flags to a route summary (skipped with --no-shield). */
+async function withShield(summary, flags) {
+  if (flags["no-shield"] || !shieldAddress() || !summary.quotes?.length) {
+    return summary;
+  }
+  try {
+    const agent = await resolveAgent(flags);
+    const [shield, routeFlags] = await Promise.all([readShield(agent), readFlags(summary.quotes.map((quote) => quote.address))]);
+    const shielded = applyShield(summary, shield, routeFlags);
+    const blockedByShield = shielded.quotes.filter((quote) => quote.available && !quote.shield.allowed && !quote.toxic && !quote.suspect);
+    if (!flags.json) {
+      console.log(color.cyan(`Shield ${shieldAddress()} · ${agent} · max premium ${shield.maxPremiumBps} bps · caution ${shield.allowCaution ? "allowed" : "blocked"}${shield.custom ? "" : " (default)"}`));
+      for (const quote of blockedByShield) {
+        console.log(color.yellow(`  ⛨ ${quote.symbol} held back by shield: ${quote.shield.why}${quote.shield.reports ? ` (${quote.shield.reports} Agent ID reports)` : ""}`));
+      }
+    }
+    return shielded;
+  } catch (error) {
+    if (!flags.json) {
+      console.log(color.yellow(`Shield not applied (${error.message}); local grading still blocks toxic routes.`));
+    }
+    return summary;
+  }
+}
+
+function printPreview(result, action) {
+  if (!result.success) {
+    const code = result.error?.code;
+    const hint = code === 351804 || /dev/i.test(result.error?.name ?? "")
+      ? " Turn on Developer Mode: Binance App → Agentic Wallet → Settings → Developer Mode."
+      : "";
+    throw new Error(`Preview failed (${code ?? "?"} ${result.error?.name ?? ""}): ${result.error?.message ?? "unknown error"}.${hint}`);
+  }
+  const data = result.data;
+  const risks = data.risks?.riskDetails ?? [];
+  console.log(color.bold(`\nPreview · ${action}`));
+  console.log(`  to          ${shieldAddress()} (TriQuote Shield, BNB Chain)`);
+  console.log("  value       0 BNB (no funds move, no approvals)");
+  console.log(`  balance Δ   ${JSON.stringify(data.simulationResult?.balanceChanges ?? [])}`);
+  console.log(`  approvals Δ ${JSON.stringify(data.simulationResult?.allowanceChanges ?? [])}`);
+  console.log(`  risks       ${risks.length ? risks.map((risk) => `${risk.title}: ${risk.description}`).join("; ") : "none reported"}`);
+  console.log(color.yellow(`\nNothing is sent yet. After the user approves, run:\n  triquote shield execute ${data.requestId} --confirm`));
+  return data;
+}
+
+async function shieldWrite(flags, data, action) {
+  if (!shieldAddress()) {
+    throw new Error("No Shield address configured (shield/deployment.json or TRIQUOTE_SHIELD)");
+  }
+  const from = await resolveAgent(flags);
+  const result = await previewCall({ from, data });
+  if (flags.json) {
+    console.log(JSON.stringify({ action, from, to: shieldAddress(), inputData: data, preview: result }, null, 2));
+    return;
+  }
+  printPreview(result, action);
+}
+
+async function commandShield(positional, flags) {
+  const [sub, arg] = positional;
+  const usdtAmount = Number(flags.usdt ?? 5);
+  switch (sub) {
+    case "status": {
+      const agent = flags.from ?? (await agentWalletAddress());
+      const stats = await readStats(agent);
+      if (flags.json) {
+        console.log(JSON.stringify({ shield: shieldAddress(), ...stats }, null, 2));
+        return;
+      }
+      console.log(color.bold(`TriQuote Shield ${shieldAddress()}`));
+      console.log(`  Agent ID members ${stats.members} · checks ${stats.checks} · toxic routes blocked ${stats.toxicBlocked} · reports ${stats.reports}`);
+      if (stats.agent) {
+        const s = stats.agent.shield;
+        console.log(`  ${stats.agent.address}: max premium ${s.maxPremiumBps} bps, caution ${s.allowCaution ? "allowed" : "blocked"}${s.custom ? "" : " (default)"} · ${stats.agent.checks} checks · ${stats.agent.toxicCaught} toxic caught`);
+      }
+      return;
+    }
+    case "set": {
+      const maxBps = Number(flags["max-bps"] ?? 100);
+      if (!(maxBps >= 1 && maxBps <= 2000)) {
+        throw new Error("--max-bps must be between 1 and 2000");
+      }
+      await shieldWrite(flags, encodeSetShield(maxBps, Boolean(flags["allow-caution"])), `setShield(max ${maxBps} bps, caution ${flags["allow-caution"] ? "allowed" : "blocked"})`);
+      return;
+    }
+    case "check": {
+      if (!arg) {
+        throw new Error("Usage: triquote shield check <TICKER> [--usdt 5]");
+      }
+      const summary = await quoteTicker(arg, usdtAmount);
+      if (!flags.json) {
+        printTickerSummary(summary);
+      }
+      const picked = receiptRoute(summary);
+      if (!picked) {
+        throw new Error(`No live route for ${summary.ticker} to record`);
+      }
+      const data = encodeRecordCheck({
+        token: picked.quote.address,
+        grade: picked.grade,
+        premiumBps: picked.quote.premiumBps,
+        usdtAmount,
+        quoteHash: fingerprint(evidenceOf(summary, picked.quote))
+      });
+      await shieldWrite(flags, data, `recordCheck(${picked.quote.symbol}, ${picked.grade}, ${Math.round(picked.quote.premiumBps ?? 0)} bps)`);
+      return;
+    }
+    case "report": {
+      if (!arg) {
+        throw new Error("Usage: triquote shield report <TICKER> [--usdt 5]");
+      }
+      const summary = await quoteTicker(arg, usdtAmount);
+      if (!flags.json) {
+        printTickerSummary(summary);
+      }
+      const toxic = [...(summary.toxic ?? []), ...(summary.suspect ?? [])][0];
+      if (!toxic) {
+        throw new Error(`No toxic route for ${summary.ticker} right now: nothing to report. Reports need live evidence.`);
+      }
+      const data = encodeReportToxic({ token: toxic.address, premiumBps: toxic.premiumBps, evidenceHash: fingerprint(evidenceOf(summary, toxic)) });
+      await shieldWrite(flags, data, `reportToxic(${toxic.symbol}, ${Math.round(toxic.premiumBps ?? 0)} bps, ${toxic.reasons.join("+")})`);
+      return;
+    }
+    case "retract": {
+      if (!arg) {
+        throw new Error("Usage: triquote shield retract <TOKEN_ADDRESS>");
+      }
+      await shieldWrite(flags, encodeRetractReport(arg), `retractReport(${arg})`);
+      return;
+    }
+    case "publish": {
+      // Fresh scan → public verdict file with ready calldata for agents that only have baw.
+      const out = flags.out ?? join(PROJECT_ROOT, "docs", "verdicts.json");
+      const snapshot = flags["from-snapshot"] ? JSON.parse(await (await import("node:fs/promises")).readFile(flags["from-snapshot"], "utf8")) : null;
+      const rows = snapshot
+        ? snapshot.rows
+        : await scan({ usdtAmount, all: Boolean(flags.all), onProgress: ({ completed, total }) => process.stderr.write(`\r  ${completed}/${total}`) });
+      const verdicts = buildVerdicts(rows, { scannedAt: snapshot ? snapshot.scannedAt : new Date().toISOString() });
+      await mkdir(dirname(out), { recursive: true });
+      await writeFile(out, JSON.stringify(verdicts, null, 2));
+      console.log(`\nWrote ${verdicts.tickers.length} tickers to ${out}`);
+      return;
+    }
+    case "execute": {
+      if (!arg) {
+        throw new Error("Usage: triquote shield execute <requestId> --confirm");
+      }
+      if (!flags.confirm) {
+        throw new Error("Refusing to execute without --confirm. Show the preview to the user and get an explicit yes first.");
+      }
+      const result = await executeCall(arg);
+      if (flags.json) {
+        console.log(JSON.stringify(result, null, 2));
+        return;
+      }
+      if (!result.success) {
+        throw new Error(`Execute failed: ${result.error?.message ?? "unknown error"}`);
+      }
+      const tx = result.data?.txHash ?? result.data?.hash ?? null;
+      console.log(color.green(tx ? `Sent · https://bscscan.com/tx/${tx}` : `Submitted: ${JSON.stringify(result.data)}`));
+      if (result.data?.requireConfirmation || result.data?.status === "PENDING") {
+        console.log(color.yellow("Approve the pending request in the Binance App to broadcast it."));
+      }
+      return;
+    }
+    default:
+      throw new Error("Usage: triquote shield <status|set|check|report|retract|execute|publish> ...");
+  }
+}
+
+const COMMANDS = { scan: commandScan, best: commandBest, buy: commandBuy, shield: commandShield };
 
 async function main() {
   const [commandName, ...rest] = process.argv.slice(2);
   const command = COMMANDS[commandName];
   if (!command) {
-    console.log("Usage:\n  node src/cli.js scan [TICKERS...] [--all] [--usdt 5] [--allow-caution] [--json] [--save snapshots/scan.json]\n  node src/cli.js best <TICKER> [--usdt 5] [--allow-caution] [--json]\n  node src/cli.js buy <TICKER> --usdt <amount<=5> [--allow-caution] [--confirm] [--slippage 1]");
+    console.log("Usage:\n  node src/cli.js scan [TICKERS...] [--all] [--usdt 5] [--allow-caution] [--json] [--save snapshots/scan.json]\n  node src/cli.js best <TICKER> [--usdt 5] [--allow-caution] [--json]\n  node src/cli.js buy <TICKER> --usdt <amount<=5> [--allow-caution] [--confirm] [--slippage 1] [--no-shield]\n  node src/cli.js shield status [--from 0x..]\n  node src/cli.js shield set --max-bps 100 [--allow-caution]\n  node src/cli.js shield check <TICKER> [--usdt 5]\n  node src/cli.js shield report <TICKER>\n  node src/cli.js shield retract <TOKEN_ADDRESS>\n  node src/cli.js shield execute <requestId> --confirm\n  node src/cli.js shield publish [--usdt 5] [--out docs/verdicts.json]");
     process.exitCode = commandName ? 1 : 0;
     return;
   }
