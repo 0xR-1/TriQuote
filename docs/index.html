@@ -108,6 +108,40 @@
   .ask { display: block; font: 600 13px Archivo, sans-serif; background: #fff; border: 1px solid var(--line); color: var(--shield); border-radius: 8px; padding: 5px 10px; margin: 0 0 6px; cursor: pointer; }
   .ask:hover { border-color: var(--shield); }
   .meta { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  .proof { font-size: 15px; color: var(--muted); margin: -8px 0 22px; }
+  .prereq { list-style: none; counter-reset: p; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0; margin: 0 0 32px; }
+  .prereq li { counter-increment: p; background: var(--surface); border-radius: 14px; padding: 16px 18px 16px 54px; position: relative; }
+  .prereq li::before { content: counter(p); position: absolute; left: 18px; top: 15px; width: 24px; height: 24px; border-radius: 50%; background: var(--shield); color: #fff; font: 700 13px/24px Archivo, sans-serif; text-align: center; }
+  .prereq b { display: block; }
+  .prereq span { color: var(--muted); font-size: 14px; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { font: 600 16px Archivo, sans-serif; padding: 12px 20px; border: 0; border-radius: 14px 14px 0 0; background: transparent; color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); }
+  #p-ai, #p-cli { border-top-left-radius: 0; max-width: 820px; }
+  .code { position: relative; }
+  .code .prompt, .code pre { padding-right: 84px !important; }
+  .copy-in { position: absolute; top: 10px; right: 10px; font: 600 13px Archivo, sans-serif; background: #26344b; color: #eef2f7; border: 0; border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+  .copy-in:hover { background: var(--shield); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); margin: -8px 0 20px; }
+  .legend i { font-style: normal; margin-right: 4px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .tools input { max-width: 260px; font-family: Archivo, sans-serif; font-size: 15px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filters button { font: 600 14px Archivo, sans-serif; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  tr.hit td { background: #fff7cc; }
+  @media (max-width: 700px) {
+    .prereq { grid-template-columns: 1fr; }
+    table { min-width: 0; }
+    thead { display: none; }
+    tr, td { display: block; }
+    tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+    td { border: 0; padding: 4px 16px; }
+    td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--muted); }
+    td.asks { white-space: normal; }
+    .ask { display: inline-block; margin-right: 6px; }
+  }
+
   .stale { color: var(--toxic); font-weight: 600; }
 
   .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
@@ -143,6 +177,7 @@
   <div class="hero">
     <div>
       <h1>Your agent's quote said success. It was not the real price.</h1>
+      <p class="proof" id="proof"></p>
       <p class="lead">On BNB Chain one US stock trades as three tokens from three issuers: bStocks, Ondo and xStocks. TriQuote checks every route before your AI agent buys, and Shield lets Agent ID holders flag toxic routes on-chain, one vote per identity.</p>
       <div class="actions">
         <a class="btn primary" href="#join">Set up your shield</a>
@@ -158,7 +193,7 @@
     </div>
   </div>
 
-  <p class="pulse" aria-live="polite">Today's scan priced <b class="num" id="s-stocks">0</b> stocks across three issuers and kept <b class="num" id="s-caught">0</b> toxic or suspect routes out of routing.<span id="s-chain-wrap"> On-chain so far: <span id="s-chain">loading</span>.</span></p>
+  <p class="pulse" aria-live="polite">Today's scan priced <b class="num" id="s-stocks">…</b> stocks across three issuers and kept <b class="num" id="s-caught">…</b> toxic or suspect routes out of routing.<span id="s-chain-wrap"> On-chain so far: <span id="s-chain">loading</span>.</span></p>
 
   <section id="how">
     <h2>What Shield does</h2>
@@ -172,32 +207,49 @@
 
   <section id="join">
     <h2>Join in one transaction</h2>
-    <p class="sub">You need an Agent ID on your Agentic Wallet and Developer Mode turned on (Binance App, Agentic Wallet, Settings). Nothing is sent until you approve the preview. 0 BNB moves and no approvals are requested.</p>
-    <p class="sub">No Agent ID yet? It is the free name.ai identity of a Binance Agentic Wallet. Claim it in the Binance App under Wallet, Agent ID, then come back here.</p>
-    <div class="join">
-      <div class="path">
-        <h3>With your AI agent</h3>
-        <p>Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.</p>
-        <div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.</code></div>
-        <button class="copy" data-copy="oneliner">Copy prompt</button>
-      </div>
-      <div class="path">
-        <h3>From the terminal</h3>
-        <p>With the <code>baw</code> CLI. Your address stays in this browser tab.</p>
-        <label for="from">Your Agentic Wallet BSC address, from <code>baw wallet address --json</code></label>
-        <input id="from" placeholder="0x…" spellcheck="false" autocomplete="off">
-        <ol class="steps">
-          <li class="cmd"><div class="cmd-title">Preview your shield (max 1% over the US price)</div><pre id="c-set"></pre><button class="copy" data-copy="c-set">Copy command</button></li>
-          <li class="cmd"><div class="cmd-title">Execute with the requestId from the preview</div><pre id="c-exec">baw contract-call execute --requestId &lt;requestId&gt; --json</pre><button class="copy" data-copy="c-exec">Copy command</button></li>
-          <li class="cmd"><div class="cmd-title">Optional: report a toxic route from today's scan</div><div class="picks" id="c-reports" role="group" aria-label="Choose a toxic route"></div><pre id="c-report">Choose a route above.</pre><button class="copy" data-copy="c-report">Copy command</button></li>
-        </ol>
-      </div>
+    <ol class="prereq">
+      <li><b>Claim your Agent ID</b><span>Free, in the Binance App under Wallet, Agent ID.</span></li>
+      <li><b>Turn on Developer Mode</b><span>Binance App, Agentic Wallet, Settings.</span></li>
+      <li><b>Approve one preview</b><span>Nothing is sent before you approve. 0 BNB moves and no approvals are requested.</span></li>
+    </ol>
+    <div class="tabs" role="tablist" aria-label="How to join">
+      <button type="button" role="tab" id="t-ai" aria-controls="p-ai" aria-selected="true">With your AI agent</button>
+      <button type="button" role="tab" id="t-cli" aria-controls="p-cli" aria-selected="false" tabindex="-1">From the terminal</button>
+    </div>
+    <div class="path" id="p-ai" role="tabpanel" aria-labelledby="t-ai">
+      <p>Paste this into Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.</p>
+      <div class="code"><div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.</code></div><button class="copy-in" data-copy="oneliner">Copy</button></div>
+    </div>
+    <div class="path" id="p-cli" role="tabpanel" aria-labelledby="t-cli" hidden>
+      <p>With the <code>baw</code> CLI. Your address stays in this browser tab.</p>
+      <label for="from">Your Agentic Wallet BSC address, from <code>baw wallet address --json</code></label>
+      <input id="from" placeholder="0x…" spellcheck="false" autocomplete="off">
+      <ol class="steps">
+          <li class="cmd"><div class="cmd-title">Preview your shield (max 1% over the US price)</div><div class="code"><pre id="c-set"></pre><button class="copy-in" data-copy="c-set">Copy</button></div></li>
+          <li class="cmd"><div class="cmd-title">Execute with the requestId from the preview</div><div class="code"><pre id="c-exec">baw contract-call execute --requestId &lt;requestId&gt; --json</pre><button class="copy-in" data-copy="c-exec">Copy</button></div></li>
+          <li class="cmd"><div class="cmd-title">Optional: report a toxic route from today's scan</div><div class="picks" id="c-reports" role="group" aria-label="Choose a toxic route"></div><div class="code"><pre id="c-report">Choose a route above.</pre><button class="copy-in" data-copy="c-report">Copy</button></div></li>
+      </ol>
     </div>
   </section>
 
   <section id="scan">
     <h2>Today's scan</h2>
     <p class="sub">Every issuer for each stock, graded against the US price, the on-chain oracle and the other issuers. Agents read the same data, with ready calldata, from <a href="verdicts.json">verdicts.json</a>. The full engine view is on the <a href="dashboard/">dashboard</a>.</p>
+    <div class="legend">
+      <span><i class="route TOXIC">toxic</i> priced far above the US price, also flagged by the oracle or the other issuers</span>
+      <span><i class="route SUSPECT">suspect</i> priced far below the US price</span>
+      <span><i class="route CAUTION">caution</i> close to the US price but off the on-chain oracle</span>
+      <span><i class="route SAFE">safe</i> within your limits on every check</span>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Find a stock, e.g. NVDA" aria-label="Find a stock" autocomplete="off" spellcheck="false">
+      <div class="filters" role="group" aria-label="Show">
+        <button type="button" data-f="flagged" aria-pressed="true">Flagged</button>
+        <button type="button" data-f="toxic" aria-pressed="false">Toxic or suspect</button>
+        <button type="button" data-f="caution" aria-pressed="false">Caution</button>
+        <button type="button" data-f="safe" aria-pressed="false">All safe</button>
+      </div>
+    </div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Stock</th><th>Routes</th><th>Best safe route</th><th>On-chain reports</th><th>Copy a prompt for your agent</th></tr></thead>
@@ -213,7 +265,7 @@
     <div class="facts">
       <dl>
         <dt>Shield contract on BNB Chain</dt>
-        <dd class="addr" id="addr"></dd>
+        <dd><span class="addr" id="addr"></span> <button class="copy" data-copy="addr-text">Copy address</button><span id="addr-text" hidden>0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B</span></dd>
         <dt>Agent ID check</dt>
         <dd>Every write requires <code>balanceOf(sender) &gt; 0</code> on the Agent ID registry <span class="addr">0x60B9…022F</span>.</dd>
         <dt>Anti-griefing</dt>
@@ -254,12 +306,22 @@ const worstBps = (t) => Math.max(...t.routes.filter((r) => r.grade !== 'SAFE').m
 const gap = (r) => (r.premiumBps >= 10000 && r.grade !== 'SAFE' ? mult(r.premiumBps).toFixed(1) + '×' : (r.premiumBps > 0 ? '+' : '') + (r.premiumBps / 100).toFixed(2) + '%');
 
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1400); }
+function copied(btn) {
+  if (btn.dataset.label === undefined) btn.dataset.label = btn.textContent;
+  btn.textContent = '✓ Copied';
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1400);
+}
 async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { prompt('Copy this:', text); } }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-copy]');
-  if (b) copy($(b.dataset.copy).textContent);
+  if (b) { copy($(b.dataset.copy).textContent); copied(b); }
   const p = e.target.closest('button[data-prompt]');
-  if (p) copy(p.dataset.prompt);
+  if (p) { copy(p.dataset.prompt); copied(p); }
+  const tab = e.target.closest('[role="tab"]');
+  if (tab) {
+    document.querySelectorAll('[role="tab"]').forEach((x) => { const on = x === tab; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !on; });
+  }
 });
 
 async function call(data) {
@@ -361,7 +423,10 @@ function setupLadder(v) {
   });
   drawLadder(order[0]);
   const top = order[0].routes.reduce((a, r) => (r.premiumBps > a.premiumBps ? r : a));
-  if (confirmed(order[0]) && top.premiumBps > 2000) document.querySelector('h1').textContent = `Your agent's quote said success. It was ${mult(top.premiumBps).toFixed(1)}× the real price.`;
+  if (confirmed(order[0]) && top.premiumBps > 2000) {
+    document.querySelector('h1').textContent = `Your agent's quote said success. It was ${mult(top.premiumBps).toFixed(1)}× the real price.`;
+    $('proof').innerHTML = `The ${esc(top.symbol)} route in today's scan, ${esc($('ladder-time').textContent)}. <a href="#scan" data-goto="${esc(order[0].ticker)}">See it in the table</a>.`;
+  }
 }
 
 function agentPrompt(kind, t, item) {
@@ -404,7 +469,7 @@ async function loadVerdicts(live) {
     const reported = t.routes.filter((r) => (counts[r.token.toLowerCase()] ?? 0) > 0).map((r) => `${esc(r.symbol)}: ${counts[r.token.toLowerCase()]}${counts[r.token.toLowerCase()] >= 3 ? ' (flagged)' : ''}`).join('<br>') || '<span class="why">None yet</span>';
     const asks = [`<button class="ask" data-prompt="${esc(agentPrompt('check', t))}">Check ${esc(t.ticker)}</button>`]
       .concat(reportable(t).map((item) => `<button class="ask" data-prompt="${esc(agentPrompt('report', t, item))}">Report ${esc(item.symbol)}</button>`)).join('');
-    return `<tr${cls(t)}><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td>${best}</td><td class="num">${reported}</td><td class="asks">${asks}</td></tr>`;
+    return `<tr${cls(t)} data-t="${esc(t.ticker)}" data-tier="${tier(t)}"><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td data-l="Best safe route">${best}</td><td class="num" data-l="On-chain reports">${reported}</td><td class="asks">${asks}</td></tr>`;
   };
   const FIRST = 12;
   const flaggedList = ticks.filter(flaggedRow);
@@ -415,15 +480,48 @@ async function loadVerdicts(live) {
   if (extra.size) {
     flagBtn.hidden = false;
     flagBtn.textContent = `Show ${extra.size} more flagged stocks`;
-    flagBtn.onclick = () => { document.querySelectorAll('tr.extra').forEach((r) => { r.hidden = false; }); flagBtn.hidden = true; };
+    flagBtn.onclick = () => { document.querySelectorAll('tr.extra').forEach((r) => { r.hidden = false; r.classList.remove('extra'); }); flagBtn.hidden = true; };
   }
   const calm = ticks.filter((t) => !flaggedRow(t)).length;
   const moreBtn = $('show-calm');
   if (calm) {
     moreBtn.hidden = false;
     moreBtn.textContent = `Show ${calm} stocks where every route is safe`;
-    moreBtn.onclick = () => { document.querySelectorAll('tr.calm').forEach((r) => { r.hidden = false; }); moreBtn.hidden = true; };
+    moreBtn.onclick = () => { document.querySelectorAll('tr.calm').forEach((r) => { r.hidden = false; r.classList.remove('calm'); }); moreBtn.hidden = true; };
   }
+  let FILTER = 'flagged';
+  const view = () => {
+    const q = $('q').value.trim().toUpperCase();
+    const rows = [...document.querySelectorAll('#rows tr[data-t]')];
+    const plain = !q && FILTER === 'flagged';
+    rows.forEach((r) => {
+      const t = Number(r.dataset.tier);
+      const okF = FILTER === 'flagged' ? t < 3 : FILTER === 'toxic' ? t < 2 : FILTER === 'caution' ? t === 2 : t === 3;
+      const okQ = !q || r.dataset.t.includes(q);
+      r.hidden = plain ? r.classList.contains('calm') || r.classList.contains('extra') : !(okQ && (q ? true : okF));
+    });
+    flagBtn.hidden = !plain || !extra.size || !document.querySelector('tr.extra[hidden]');
+    moreBtn.hidden = !plain || !calm || !document.querySelector('tr.calm[hidden]');
+  };
+  $('q').addEventListener('input', view);
+  document.querySelector('.filters').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-f]');
+    if (!b) return;
+    FILTER = b.dataset.f;
+    document.querySelectorAll('.filters button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    view();
+  });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-goto]');
+    if (!a) return;
+    const r = document.querySelector(`#rows tr[data-t="${a.dataset.goto}"]`);
+    if (!r) return;
+    e.preventDefault();
+    r.hidden = false;
+    r.classList.add('hit');
+    r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(() => r.classList.remove('hit'), 2400);
+  });
   $('scanned').innerHTML = `Scanned ${esc(stamp)} with 5 USDT quotes.` + (age > 24 ? ' <span class="stale">This scan is more than 24 hours old, so prices may have changed.</span>' : '');
 }
 
