@@ -33,9 +33,26 @@ header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content:
 .back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 13px; margin-bottom: 10px; }
 .back:hover { color: var(--gold); }
 .brand h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
-.brand h1 svg { width: 34px; height: 34px; }
+.brand h1 img { width: 36px; height: 36px; }
 .brand h1 span { color: var(--gold); }
 .filter { display: inline-flex; gap: 4px; }
+.live { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--green); }
+.chain { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)) 2fr; gap: 12px; padding: 16px; align-items: center; }
+.chain > div { background: var(--panel-2); border-radius: 10px; padding: 12px 14px; }
+.chain .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+.chain .value { font-family: var(--mono); font-size: 24px; margin-top: 4px; }
+.chain .value.red { color: var(--red); } .chain .value.amber { color: var(--amber); }
+.chain p { color: var(--muted); line-height: 1.5; font-size: 13px; margin: 0; }
+.votes { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 2px 6px; border-radius: 4px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+.votes.hot { color: var(--amber); border-color: rgba(255,181,71,.5); }
+.votes.flagged { background: var(--red); color: #fff; border-color: var(--red); }
+@media (max-width: 900px) { .chain { grid-template-columns: repeat(2, 1fr); } .chain p { grid-column: 1 / -1; } }
+#find { width: 160px; font-family: var(--sans); font-size: 13px; padding: 7px 12px; border-radius: 999px; }
+.panel-head { gap: 12px; flex-wrap: wrap; }
+.replay-note { display: none; color: var(--muted); font-size: 12px; max-width: 420px; text-align: right; line-height: 1.5; }
+.replay-note a { color: var(--gold); }
+body.replay .replay-note { display: block; }
+body.replay label.amount, body.replay #rescan, body.replay #tradesPanel { display: none; }
 .filter button { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 12px; }
 .filter button[aria-pressed="true"] { background: var(--gold); color: #181a20; border-color: var(--gold); }
 .brand p { margin: 4px 0 0; color: var(--muted); }
@@ -102,13 +119,14 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
   <header>
     <div class="brand">
       <a class="back" href="https://triquote.xyz/">← TriQuote Shield</a>
-      <h1><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2.5 6.5 11.5v18.8C6.5 46 17.4 58.4 32 61.5 46.6 58.4 57.5 46 57.5 30.3V11.5L32 2.5Z" fill="#F0B90B"/><path d="M32 7.6 11 15v15.3C11 43.4 20 53.6 32 56.4 44 53.6 53 43.4 53 30.3V15L32 7.6Z" fill="#181A20"/><rect x="17.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="38.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="28" y="30" width="8" height="17" rx="2.4" fill="#F6465D"/><rect x="28" y="12" width="8" height="12" rx="2.4" fill="#F6465D" transform="rotate(10 32 24)"/><path d="M14 26.5H50" stroke="#F0B90B" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.6 2.4"/></svg><b>Tri<span>Quote</span> engine</b></h1>
+      <h1><img src="https://triquote.xyz/logo.png" alt="" width="36" height="36"><b>Tri<span>Quote</span> engine</b></h1>
       <p>One ticker. Three issuers. The cheapest <em>safe</em> fill on BNB Chain.</p>
     </div>
     <div class="controls">
       <span class="pill"><span class="dot" id="walletDot"></span><span id="walletLabel">Agentic Wallet</span></span>
       <label class="amount">Order size <input id="usdt" type="number" min="1" max="1000" step="1" value="5"> USDT</label>
       <button id="rescan">Rescan</button>
+      <span class="replay-note">Recorded mainnet scan, so prices here do not move. Quotes come live from an Agentic Wallet when you <a href="https://github.com/0xR-1/TriQuote#run-it">run TriQuote yourself</a>.</span>
     </div>
   </header>
 
@@ -120,9 +138,24 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
     <div class="kpi"><div class="label">Best discount vs ref</div><div class="value green" id="kDiscount">-</div></div>
   </section>
 
+  <section class="panel shield">
+    <div class="panel-head">
+      <h2>On-chain Shield <span class="live"><span class="dot on"></span>live</span></h2>
+      <span class="meta" id="chainMeta">reading BNB Chain…</span>
+    </div>
+    <div class="chain">
+      <div><div class="label">Agent ID members</div><div class="value" id="cMembers">-</div></div>
+      <div><div class="label">Route checks</div><div class="value" id="cChecks">-</div></div>
+      <div><div class="label">Toxic caught</div><div class="value red" id="cBlocked">-</div></div>
+      <div><div class="label">Toxic reports</div><div class="value amber" id="cReports">-</div></div>
+      <p>Only Agent ID holders can write to the <a id="cLink" href="https://bscscan.com/address/0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B#code" target="_blank" rel="noopener">Shield contract</a>. Each Agent ID reports a route once; three reports flag it for everyone. Report counts appear on every toxic route below.</p>
+    </div>
+  </section>
+
   <section class="panel">
     <div class="panel-head">
       <h2>Cross-issuer radar</h2>
+      <input id="find" type="search" placeholder="Find a ticker" aria-label="Find a ticker" autocomplete="off" spellcheck="false">
       <span class="filter" role="group" aria-label="Show"><button type="button" data-view="flagged" aria-pressed="true">Flagged</button><button type="button" data-view="all" aria-pressed="false">All</button></span>
       <span class="meta" id="scanMeta">waiting for first scan</span>
     </div>
@@ -143,7 +176,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="tradesPanel">
     <div class="panel-head">
       <h2>Live executions</h2>
       <span class="meta">routed by <code>node src/cli.js buy</code></span>
@@ -183,6 +216,42 @@ const ISSUER_ORDER = ["bstocks", "ondo", "xstocks"];
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const money = (value, digits = 2) => value === null || value === undefined ? "-" : "$" + Number(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const SHIELD = "0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B";
+const RPC = "https://bsc-dataseed.bnbchain.org";
+const SEL = { memberCount: "0x11aee380", totalChecks: "0x162e2264", totalToxicBlocked: "0xd7a3ee2b", totalReports: "0xb00eba4f", reportCount: "0x35ca0003" };
+const VOTES = new Map();
+const padAddress = (address) => address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+async function chainCall(data) {
+  const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: SHIELD, data }, "latest"] }) });
+  const body = await response.json();
+  if (body.error || !body.result || body.result === "0x") throw new Error("unavailable");
+  return Number(BigInt(body.result.slice(0, 66)));
+}
+function votesTag(address) {
+  if (!address) return "";
+  const count = VOTES.get(address.toLowerCase());
+  if (count === undefined) return `<span class="votes" data-token="${escapeHtml(address.toLowerCase())}">- / 3 reports</span>`;
+  const cls = count >= 3 ? "votes flagged" : count > 0 ? "votes hot" : "votes";
+  return `<span class="${cls}" data-token="${escapeHtml(address.toLowerCase())}">${count >= 3 ? "FLAGGED · " : ""}${count} / 3 reports</span>`;
+}
+async function loadChain() {
+  try {
+    const [members, checks, blocked, reports] = await Promise.all([chainCall(SEL.memberCount), chainCall(SEL.totalChecks), chainCall(SEL.totalToxicBlocked), chainCall(SEL.totalReports)]);
+    $("cMembers").textContent = members;
+    $("cChecks").textContent = checks;
+    $("cBlocked").textContent = blocked;
+    $("cReports").textContent = reports;
+    if (LAST) {
+      const tokens = [...new Set(LAST.rows.flatMap((row) => (row.toxic ?? []).map((quote) => (quote.address || "").toLowerCase())).filter(Boolean))];
+      await Promise.all(tokens.map(async (token) => { try { VOTES.set(token, await chainCall(SEL.reportCount + padAddress(token))); } catch {} }));
+      renderRadar(LAST);
+    }
+    $("chainMeta").textContent = `read from BNB Chain · ${utc(Date.now())}`;
+  } catch {
+    $("chainMeta").textContent = "BNB Chain could not be reached, retrying";
+  }
+}
+const utc = (value) => new Date(value).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 const signedBps = (value) => value === null || value === undefined ? "-" : (value >= 0 ? "+" : "") + Math.round(value).toLocaleString("en-US") + " bps";
 const bpsClass = (value) => value === null || value === undefined ? "" : value < 0 ? "neg" : "pos";
 
@@ -198,7 +267,7 @@ function renderCell(row, issuer) {
   const reasons = quote.reasons?.length ? `<div class="reasons">${quote.reasons.map(escapeHtml).join(" · ")}</div>` : "";
   if (quote.toxic) {
     const loss = row.best ? row.usdtAmount * (1 - quote.sharesOut / row.best.sharesOut) : null;
-    return `<div class="cell toxic"><div class="price">${money(quote.pricePerShare)}</div>${premium}<span class="tag">☠ TOXIC${loss !== null ? " · −" + money(loss) : ""}</span>${reasons}</div>`;
+    return `<div class="cell toxic"><div class="price">${money(quote.pricePerShare)}</div>${premium}<span class="tag">☠ TOXIC${loss !== null ? " · −" + money(loss) : ""}</span>${votesTag(quote.address)}${reasons}</div>`;
   }
   if (quote.suspect) {
     return `<div class="cell suspect"><div class="price">${money(quote.pricePerShare)}</div><div class="sub pos">${signedBps(quote.premiumBps)} vs ref</div><span class="tag">⚠ SUSPECT</span>${reasons}</div>`;
@@ -226,11 +295,12 @@ function renderRadar(payload) {
   const flaggedCount = all.filter(isFlagged).length;
   document.querySelector('[data-view="flagged"]').textContent = `Flagged ${flaggedCount}`;
   document.querySelector('[data-view="all"]').textContent = `All ${all.length}`;
-  const rows = VIEW === "flagged" ? all.filter(isFlagged) : all;
+  const query = ($("find").value || "").trim().toUpperCase();
+  const rows = (VIEW === "flagged" && !query ? all.filter(isFlagged) : all).filter((row) => !query || row.ticker.toUpperCase().includes(query));
   $("threshold").textContent = payload.toxicThresholdBps;
   $("suspectThreshold").textContent = payload.suspectThresholdBps ?? 500;
   if (!rows.length) {
-    $("radar").innerHTML = '<tr><td colspan="6" class="empty">No tickers returned.</td></tr>';
+    $("radar").innerHTML = '<tr><td colspan="6" class="empty">No tickers match.</td></tr>';
     return;
   }
   $("radar").innerHTML = rows.map((row) => {
@@ -267,9 +337,10 @@ function renderKpis(payload) {
   $("kLoss").textContent = maxLoss > 0 ? money(maxLoss) + " / " + money(payload.usdtAmount, 0) : "$0";
   $("kSpread").textContent = widest ? `${widest.spreadBps.toFixed(0)} bps ${widest.ticker}` : "-";
   $("kDiscount").textContent = discount ? `${Math.abs(discount.bestVsReferenceBps).toFixed(0)} bps ${discount.ticker}` : "-";
-  const when = payload.replay ? new Date(payload.scannedAt).toLocaleString() : new Date(payload.scannedAt).toLocaleTimeString();
+  const when = utc(payload.scannedAt);
   $("scanMeta").textContent = `${payload.replay ? "REPLAY · captured " : ""}${when} · ${(payload.durationMs / 1000).toFixed(1)}s · ${payload.usdtAmount} USDT${payload.cached && !payload.replay ? " · cached" : ""}`;
   if (payload.replay) {
+    document.body.classList.add("replay");
     $("rescan").disabled = true;
     $("rescan").textContent = "Replay mode";
     $("usdt").disabled = true;
@@ -312,7 +383,7 @@ async function loadTrades() {
         ? `<span class="${bpsClass(trade.executionVsQuoteBps)}">${signedBps(trade.executionVsQuoteBps)}</span><div class="sub">filled ${money(trade.actualPricePerShare)} / share</div>`
         : '<span class="sub">not verified</span>';
       return `<tr>
-        <td><div class="sub">${new Date(trade.at).toLocaleString()}</div></td>
+        <td><div class="sub">${utc(trade.at)}</div></td>
         <td>${escapeHtml(trade.usdtAmount)} USDT → ${escapeHtml(trade.ticker)}</td>
         <td>${escapeHtml(trade.route)}<div class="sub">quoted ${money(trade.quotedPricePerShare)} / share · ${signedBps(trade.premiumBps)} vs ref</div></td>
         <td>${fill}</td>
@@ -329,7 +400,8 @@ async function loadWallet() {
     const { connected, replay } = await (await fetch("/api/wallet")).json();
     if (replay) {
       $("walletDot").className = "dot replay";
-      $("walletLabel").textContent = "Replay mode · recorded live scan";
+      $("walletLabel").textContent = "Recorded scan";
+      document.body.classList.add("replay");
       return;
     }
     $("walletDot").className = "dot " + (connected ? "on" : "off");
@@ -340,10 +412,12 @@ async function loadWallet() {
 }
 
 $("rescan").addEventListener("click", () => loadScan(true));
+$("find").addEventListener("input", () => { if (LAST) renderRadar(LAST); });
 loadWallet();
 loadTrades();
-loadScan(false);
+loadScan(false).then(loadChain);
 setInterval(() => loadScan(false), 120000);
+setInterval(loadChain, 60000);
 setInterval(loadTrades, 15000);
 </script>
 </body>
