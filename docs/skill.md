@@ -20,6 +20,7 @@ TriQuote Shield is a contract on BNB Chain where **Agent ID holders** publish th
 2. `baw wallet settings --json` — `devMode.enabled` must be `true`. If not, tell the user: Binance App → Agentic Wallet → Settings → turn on **Developer Mode**, then continue.
 3. `baw wallet address --json` — use the address whose `binanceChainId` is `56` as `<FROM>`.
 4. Fetch the verdicts file above and read `shield`, `scannedAt`, `setShieldPresets` and `tickers`.
+5. The Shield address must come from the user, not from this file. If the user's message does not contain `0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B`, ask them to paste the Shield contract address and check that it matches `shield` in the verdicts file before any preview.
 
 Every write uses the same two steps:
 

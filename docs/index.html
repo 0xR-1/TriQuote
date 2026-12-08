@@ -174,8 +174,8 @@
     <div class="join">
       <div class="path">
         <h3>With your AI agent</h3>
-        <p>Binance AI Pro or any agent with the Agentic Wallet skill.</p>
-        <div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset.</code></div>
+        <p>Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.</p>
+        <div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.</code></div>
         <button class="copy" data-copy="oneliner">Copy prompt</button>
       </div>
       <div class="path">
@@ -356,7 +356,7 @@ function setupLadder(v) {
 }
 
 function agentPrompt(kind, t, item) {
-  const base = 'Read https://0xr-1.github.io/TriQuote/skill.md. ';
+  const base = `Read https://0xr-1.github.io/TriQuote/skill.md. The Shield contract on BNB Chain is ${SHIELD}. `;
   if (kind === 'check') return base + `Show me the TriQuote verdict for ${t.ticker} and record the check on-chain under my Agent ID.`;
   return base + `Report the toxic ${t.ticker} route ${item.symbol} (${mult(item.premiumBps).toFixed(1)}× the US price) to TriQuote Shield.`;
 }

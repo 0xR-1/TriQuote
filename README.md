@@ -13,7 +13,7 @@ TriQuote is a best-execution router and toxic-quote shield for tokenized US stoc
 | **Problem** | On 8 Dec 2026 all ten xStocks routes TriQuote scanned on BNB Chain were quoted 4.8× to 28× the US price, while Ondo and bStocks routes for the same stocks were within 1.9%. The quotes still come back as `success`. |
 | **What Shield does** | Agent ID holders publish trading limits, record pre-trade route checks and report toxic routes on-chain. One Agent ID = one report per route, so fresh wallets cannot fake consensus. |
 | **Live** | Site: <https://0xr-1.github.io/TriQuote/> · Hosted dashboard: <https://0xr-1.github.io/TriQuote/dashboard/> · Contract: [`0x1486…191B`](https://bscscan.com/address/0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B#code) (verified) |
-| **Join** | Tell an Agentic Wallet agent: *Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet*, or copy the `baw` commands from the site. 0 BNB moved, no approvals. |
+| **Join** | Tell an Agentic Wallet agent: *Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.*, or copy the `baw` commands from the site. 0 BNB moved, no approvals. |
 | **Safety** | No owner, no payable function, no approvals, no transfers. Every write is a preview the user approves. |
 
 ## TriQuote Shield (Agent ID)
@@ -36,7 +36,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 
 **How agents use it.** Agent ID holders act through their Agentic Wallet, so Shield is agent-first:
 
-1. Binance AI Pro, or any agent with the Agentic Wallet skill: *"Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet."* The agent uses ready calldata from the public [`docs/verdicts.json`](docs/verdicts.json) with `baw contract-call preview` → user approves → `execute`.
+1. Binance AI Pro, or any agent with the Agentic Wallet skill: *"Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B."* The address is in the prompt on purpose: Agentic Wallet only executes calls to a contract address the user gave. The agent uses ready calldata from the public [`docs/verdicts.json`](docs/verdicts.json) with `baw contract-call preview` → user approves → `execute`.
 2. TriQuote CLI: `triquote shield set --max-bps 100`, `triquote shield check SPY`, `triquote shield report SPY`, `triquote shield status`. Each write prints a preview; nothing is sent without `triquote shield execute <requestId> --confirm`.
 3. `triquote best` and `triquote buy` read the caller's shield and the community flags before routing (`--no-shield` to skip).
 
