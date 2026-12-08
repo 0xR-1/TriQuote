@@ -6,7 +6,7 @@
 <title>TriQuote Shield · safe tokenized-stock routes for Agent ID holders</title>
 <meta name="description" content="On BNB Chain the same US stock trades as three tokens. TriQuote Shield checks every route before an AI agent buys and lets Agent ID holders flag toxic quotes on-chain.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TriQuote Shield: your agent's quote said success. It was 27.9× the real price.">
+<meta property="og:title" content="TriQuote Shield: your agent's quote said success. It was not the real price.">
 <meta property="og:description" content="On BNB Chain one US stock trades as three tokens. TriQuote checks every route before your AI agent buys. Agent ID holders flag toxic routes on-chain.">
 <meta property="og:url" content="https://0xr-1.github.io/TriQuote/">
 <meta property="og:image" content="https://0xr-1.github.io/TriQuote/og.png">
@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="900">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TriQuote Shield">
-<meta name="twitter:description" content="Today on BNB Chain: 10 of 10 xStocks routes quoted 4.8× to 27.9× the US price. Agent ID holders flag toxic routes on-chain.">
+<meta name="twitter:description" content="On BNB Chain one US stock trades as three tokens. TriQuote checks every route before your AI agent buys. Agent ID holders flag toxic routes on-chain.">
 <meta name="twitter:image" content="https://0xr-1.github.io/TriQuote/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 5.5v6.2c0 5 3.8 9.4 9 10.3 5.2-.9 9-5.3 9-10.3V5.5L12 2Z' fill='%233346f0'/%3E%3Cpath d='m7.5 12.2 3 3 6-6.2' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,7 +74,7 @@
   .how p { margin: 0; color: #2d3a4d; }
   .how code { font-size: 14px; color: var(--muted); }
 
-  .join { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .join { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   .path { background: var(--surface); border-radius: 18px; padding: 28px; }
   .path h3 { margin: 0 0 6px; font-size: 22px; font-variation-settings: "wdth" 85; }
   .path p { margin: 0 0 18px; color: var(--muted); }
@@ -104,6 +104,9 @@
   .CAUTION { background: var(--caution-soft); color: var(--caution); }
   .TOXIC, .SUSPECT { background: var(--toxic-soft); color: var(--toxic); }
   .why { color: var(--muted); font-size: 13px; }
+  td.asks { white-space: nowrap; }
+  .ask { display: block; font: 600 13px Archivo, sans-serif; background: #fff; border: 1px solid var(--line); color: var(--shield); border-radius: 8px; padding: 5px 10px; margin: 0 0 6px; cursor: pointer; }
+  .ask:hover { border-color: var(--shield); }
   .meta { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
   .stale { color: var(--toxic); font-weight: 600; }
 
@@ -139,7 +142,7 @@
 <main class="wrap" id="top">
   <div class="hero">
     <div>
-      <h1>Your agent's quote said success. It was 27.9× the real price.</h1>
+      <h1>Your agent's quote said success. It was not the real price.</h1>
       <p class="lead">On BNB Chain one US stock trades as three tokens from three issuers: bStocks, Ondo and xStocks. TriQuote checks every route before your AI agent buys, and Shield lets Agent ID holders flag toxic routes on-chain, one vote per identity.</p>
       <div class="actions">
         <a class="btn primary" href="#join">Set up your shield</a>
@@ -155,7 +158,7 @@
     </div>
   </div>
 
-  <p class="pulse" aria-live="polite">Today's scan of <b class="num" id="s-stocks">0</b> stocks kept <b class="num" id="s-caught">0</b> toxic or suspect routes out of routing. On-chain so far: <span id="s-chain">loading</span>.</p>
+  <p class="pulse" aria-live="polite">Today's scan priced <b class="num" id="s-stocks">0</b> stocks across three issuers and kept <b class="num" id="s-caught">0</b> toxic or suspect routes out of routing.<span id="s-chain-wrap"> On-chain so far: <span id="s-chain">loading</span>.</span></p>
 
   <section id="how">
     <h2>What Shield does</h2>
@@ -197,11 +200,11 @@
     <p class="sub">Every issuer for each stock, graded against the US price, the on-chain oracle and the other issuers. Agents read the same data, with ready calldata, from <a href="verdicts.json">verdicts.json</a>. The full engine view is on the <a href="dashboard/">dashboard</a>.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Stock</th><th>Routes</th><th>Best safe route</th><th>On-chain reports</th><th>Ask your agent</th></tr></thead>
+        <thead><tr><th>Stock</th><th>Routes</th><th>Best safe route</th><th>On-chain reports</th><th>Copy a prompt for your agent</th></tr></thead>
         <tbody id="rows"><tr><td colspan="5">Loading today's scan…</td></tr></tbody>
       </table>
     </div>
-    <button class="more" id="show-calm" type="button" hidden></button>
+    <button class="more" id="show-flagged" type="button" hidden></button> <button class="more" id="show-calm" type="button" hidden></button>
     <p class="meta" id="scanned"></p>
   </section>
 
@@ -245,6 +248,10 @@ const money = (v) => '$' + Number(v).toLocaleString('en-US', { minimumFractionDi
 const mult = (bps) => (bps / 10000 + 1);
 const pad = (a) => a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
 const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a);
+const hasSafe = (t) => t.routes.some((r) => r.grade === 'SAFE');
+const reportable = (t) => (hasSafe(t) ? (t.reportToxic || []).filter((r) => r.premiumBps > 0) : []);
+const worstBps = (t) => Math.max(...t.routes.filter((r) => r.grade !== 'SAFE').map((r) => r.premiumBps), -Infinity);
+const gap = (r) => (r.premiumBps >= 10000 && r.grade !== 'SAFE' ? mult(r.premiumBps).toFixed(1) + '×' : (r.premiumBps > 0 ? '+' : '') + (r.premiumBps / 100).toFixed(2) + '%');
 
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1400); }
 async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { prompt('Copy this:', text); } }
@@ -268,7 +275,7 @@ async function loadStats() {
     const n = (v, one, many) => `<b class="num">${v}</b> ${v === 1n ? one : many}`;
     $('s-chain').innerHTML = `${n(m, 'Agent ID holder joined', 'Agent ID holders joined')}, ${n(c, 'route check', 'route checks')} recorded and ${n(r, 'toxic report', 'toxic reports')} filed`;
     return true;
-  } catch { $('s-chain').textContent = 'live numbers could not be loaded, refresh to try again'; return false; }
+  } catch { $('s-chain-wrap').hidden = true; return false; }
 }
 
 function drawLadder(t) {
@@ -315,7 +322,7 @@ function renderTerminal() {
   $('c-report').textContent = PICKED ? preview(from, PICKED.inputData) : 'Choose a route above.';
 }
 function setupTerminal(v) {
-  const items = v.tickers.flatMap((t) => (t.reportToxic || []).map((r) => ({ ...r, ticker: t.ticker })));
+  const items = v.tickers.flatMap((t) => reportable(t).map((r) => ({ ...r, ticker: t.ticker }))).sort((a, b) => b.premiumBps - a.premiumBps);
   $('c-reports').innerHTML = items.length
     ? items.map((r, i) => `<button type="button" data-pick="${i}" aria-pressed="false">${esc(r.symbol)} ${mult(r.premiumBps).toFixed(1)}×</button>`).join('')
     : '<span class="why">No toxic routes in today\'s scan.</span>';
@@ -382,19 +389,34 @@ async function loadVerdicts(live) {
     const tokens = [...new Set(v.tickers.flatMap((t) => t.routes.map((r) => r.token.toLowerCase())))];
     await Promise.all(tokens.map(async (tok) => { try { counts[tok] = Number(await call(SEL.reportCount + pad(tok))); } catch { counts[tok] = 0; } }));
   }
-  const rank = { TOXIC: 0, SUSPECT: 0, CAUTION: 1, SAFE: 2 };
-  const ticks = [...v.tickers].sort((a, b) => Math.min(...a.routes.map((r) => rank[r.grade] ?? 3)) - Math.min(...b.routes.map((r) => rank[r.grade] ?? 3)));
+  const tier = (t) => {
+    if (reportable(t).length) return 0;
+    if (t.routes.some((r) => r.grade === 'TOXIC' || r.grade === 'SUSPECT')) return 1;
+    if (t.routes.some((r) => r.grade === 'CAUTION')) return 2;
+    return 3;
+  };
+  const ticks = [...v.tickers].sort((a, b) => (tier(a) - tier(b)) || (worstBps(b) - worstBps(a)) || a.ticker.localeCompare(b.ticker));
   const flaggedRow = (t) => t.routes.some((r) => r.grade !== 'SAFE');
   const rowHtml = (t) => {
-    const routes = t.routes.map((r) => `<span class="route ${esc(r.grade)}">${r.grade === 'SAFE' ? '✓' : '✕'} ${esc(r.symbol)} ${r.grade === 'SAFE' ? (r.premiumBps / 100).toFixed(2) + '%' : mult(r.premiumBps).toFixed(1) + '× ' + r.grade.toLowerCase()}</span>`).join('') +
+    const routes = t.routes.map((r) => `<span class="route ${esc(r.grade)}">${r.grade === 'SAFE' ? '✓' : '✕'} ${esc(r.symbol)} ${gap(r)}${r.grade === 'SAFE' ? '' : ' ' + r.grade.toLowerCase()}</span>`).join('') +
       t.routes.filter((r) => r.grade !== 'SAFE').map((r) => `<div class="why">${esc(r.symbol)}: ${esc((r.explain && r.explain.length ? r.explain : r.reasons).join('; '))}</div>`).join('');
     const best = t.best ? `${esc(t.best.symbol)} <span class="why">${esc(t.best.issuer)}, ${(t.best.premiumBps / 100).toFixed(2)}%</span>` : '<span class="why">No safe route</span>';
     const reported = t.routes.filter((r) => (counts[r.token.toLowerCase()] ?? 0) > 0).map((r) => `${esc(r.symbol)}: ${counts[r.token.toLowerCase()]}${counts[r.token.toLowerCase()] >= 3 ? ' (flagged)' : ''}`).join('<br>') || '<span class="why">None yet</span>';
-    const asks = [`<button class="copy" data-prompt="${esc(agentPrompt('check', t))}">Copy check prompt</button>`]
-      .concat((t.reportToxic || []).map((item) => `<button class="copy" data-prompt="${esc(agentPrompt('report', t, item))}">Copy report prompt</button>`)).join('<br>');
-    return `<tr${flaggedRow(t) ? '' : ' class="calm" hidden'}><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td>${best}</td><td class="num">${reported}</td><td>${asks}</td></tr>`;
+    const asks = [`<button class="ask" data-prompt="${esc(agentPrompt('check', t))}">Check ${esc(t.ticker)}</button>`]
+      .concat(reportable(t).map((item) => `<button class="ask" data-prompt="${esc(agentPrompt('report', t, item))}">Report ${esc(item.symbol)}</button>`)).join('');
+    return `<tr${cls(t)}><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td>${best}</td><td class="num">${reported}</td><td class="asks">${asks}</td></tr>`;
   };
+  const FIRST = 12;
+  const flaggedList = ticks.filter(flaggedRow);
+  const extra = new Set(flaggedList.slice(FIRST));
+  const cls = (t) => (!flaggedRow(t) ? ' class="calm" hidden' : extra.has(t) ? ' class="extra" hidden' : '');
   $('rows').innerHTML = ticks.map(rowHtml).join('');
+  const flagBtn = $('show-flagged');
+  if (extra.size) {
+    flagBtn.hidden = false;
+    flagBtn.textContent = `Show ${extra.size} more flagged stocks`;
+    flagBtn.onclick = () => { document.querySelectorAll('tr.extra').forEach((r) => { r.hidden = false; }); flagBtn.hidden = true; };
+  }
   const calm = ticks.filter((t) => !flaggedRow(t)).length;
   const moreBtn = $('show-calm');
   if (calm) {
