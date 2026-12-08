@@ -57,6 +57,9 @@
   .tickers { display: flex; flex-wrap: wrap; gap: 6px; }
   .tickers button { font: 600 14px Archivo, sans-serif; font-variation-settings: "wdth" 85; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
   .tickers button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tickers select { font: 600 14px Archivo, sans-serif; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .tickers select.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .more { margin-top: 14px; font: 600 15px Archivo, sans-serif; background: transparent; border: 1.5px solid var(--ink); color: var(--ink); padding: 10px 18px; border-radius: 999px; cursor: pointer; }
   .ladder-note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
 
   .pulse { font-size: 20px; padding: 26px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -198,6 +201,7 @@
         <tbody id="rows"><tr><td colspan="5">Loading today's scan…</td></tr></tbody>
       </table>
     </div>
+    <button class="more" id="show-calm" type="button" hidden></button>
     <p class="meta" id="scanned"></p>
   </section>
 
@@ -297,7 +301,8 @@ function drawLadder(t) {
     out += `<text class="${bad ? 'pop' : ''}" x="${dotX + 20}" y="${ly}" font-size="${bad ? 17 : 14}" font-weight="${bad ? 700 : 600}" fill="${c}">${esc(label)}</text>`;
   }
   svg.innerHTML = out;
-  $('ladder-title').textContent = `${t.ticker}: three tokens, one stock`;
+  const words = ['no', 'one', 'two', 'three', 'four'];
+  $('ladder-title').textContent = `${t.ticker}: ${words[t.routes.length] || t.routes.length} tokens, one stock`;
 }
 
 let VERDICTS = null, PICKED = null;
@@ -327,12 +332,23 @@ function setupTerminal(v) {
 
 function setupLadder(v) {
   const order = [...v.tickers].sort((a, b) => Math.max(...b.routes.map((r) => r.premiumBps)) - Math.max(...a.routes.map((r) => r.premiumBps)));
-  $('tickers').innerHTML = order.map((t, i) => `<button type="button" data-t="${esc(t.ticker)}" aria-pressed="${i === 0}">${esc(t.ticker)}</button>`).join('');
+  const shown = order.slice(0, 10), rest = order.slice(10).sort((a, b) => a.ticker.localeCompare(b.ticker));
+  $('tickers').innerHTML = shown.map((t, i) => `<button type="button" data-t="${esc(t.ticker)}" aria-pressed="${i === 0}">${esc(t.ticker)}</button>`).join('') +
+    (rest.length ? `<select id="more-tickers" aria-label="More stocks"><option value="">${rest.length} more stocks</option>${rest.map((t) => `<option value="${esc(t.ticker)}">${esc(t.ticker)}</option>`).join('')}</select>` : '');
+  const pick = (ticker) => drawLadder(v.tickers.find((t) => t.ticker === ticker));
   $('tickers').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b) return;
     $('tickers').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    drawLadder(v.tickers.find((t) => t.ticker === b.dataset.t));
+    const sel = $('more-tickers'); if (sel) { sel.value = ''; sel.classList.remove('on'); }
+    pick(b.dataset.t);
+  });
+  const sel = $('more-tickers');
+  if (sel) sel.addEventListener('change', () => {
+    if (!sel.value) return;
+    $('tickers').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    sel.classList.add('on');
+    pick(sel.value);
   });
   drawLadder(order[0]);
   const top = order[0].routes.reduce((a, r) => (r.premiumBps > a.premiumBps ? r : a));
@@ -366,15 +382,24 @@ async function loadVerdicts(live) {
   }
   const rank = { TOXIC: 0, SUSPECT: 0, CAUTION: 1, SAFE: 2 };
   const ticks = [...v.tickers].sort((a, b) => Math.min(...a.routes.map((r) => rank[r.grade] ?? 3)) - Math.min(...b.routes.map((r) => rank[r.grade] ?? 3)));
-  $('rows').innerHTML = ticks.map((t) => {
+  const flaggedRow = (t) => t.routes.some((r) => r.grade !== 'SAFE');
+  const rowHtml = (t) => {
     const routes = t.routes.map((r) => `<span class="route ${esc(r.grade)}">${r.grade === 'SAFE' ? '✓' : '✕'} ${esc(r.symbol)} ${r.grade === 'SAFE' ? (r.premiumBps / 100).toFixed(2) + '%' : mult(r.premiumBps).toFixed(1) + '× ' + r.grade.toLowerCase()}</span>`).join('') +
       t.routes.filter((r) => r.grade !== 'SAFE').map((r) => `<div class="why">${esc(r.symbol)}: ${esc((r.explain && r.explain.length ? r.explain : r.reasons).join('; '))}</div>`).join('');
     const best = t.best ? `${esc(t.best.symbol)} <span class="why">${esc(t.best.issuer)}, ${(t.best.premiumBps / 100).toFixed(2)}%</span>` : '<span class="why">No safe route</span>';
     const reported = t.routes.filter((r) => (counts[r.token.toLowerCase()] ?? 0) > 0).map((r) => `${esc(r.symbol)}: ${counts[r.token.toLowerCase()]}${counts[r.token.toLowerCase()] >= 3 ? ' (flagged)' : ''}`).join('<br>') || '<span class="why">None yet</span>';
     const asks = [`<button class="copy" data-prompt="${esc(agentPrompt('check', t))}">Copy check prompt</button>`]
       .concat((t.reportToxic || []).map((item) => `<button class="copy" data-prompt="${esc(agentPrompt('report', t, item))}">Copy report prompt</button>`)).join('<br>');
-    return `<tr><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td>${best}</td><td class="num">${reported}</td><td>${asks}</td></tr>`;
-  }).join('');
+    return `<tr${flaggedRow(t) ? '' : ' class="calm" hidden'}><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td>${best}</td><td class="num">${reported}</td><td>${asks}</td></tr>`;
+  };
+  $('rows').innerHTML = ticks.map(rowHtml).join('');
+  const calm = ticks.filter((t) => !flaggedRow(t)).length;
+  const moreBtn = $('show-calm');
+  if (calm) {
+    moreBtn.hidden = false;
+    moreBtn.textContent = `Show ${calm} stocks where every route is safe`;
+    moreBtn.onclick = () => { document.querySelectorAll('tr.calm').forEach((r) => { r.hidden = false; }); moreBtn.hidden = true; };
+  }
   $('scanned').innerHTML = `Scanned ${esc(stamp)} with 5 USDT quotes.` + (age > 24 ? ' <span class="stale">This scan is more than 24 hours old, so prices may have changed.</span>' : '');
 }
 
