@@ -10,7 +10,7 @@ TriQuote is a best-execution router and toxic-quote shield for tokenized US stoc
 
 | | |
 |---|---|
-| **Problem** | On 8 Dec 2026 all ten xStocks routes TriQuote scanned on BNB Chain were quoted 4.8× to 28× the US price, while Ondo and bStocks routes for the same stocks were within 1.9%. The quotes still come back as `success`. |
+| **Problem** | On 8 Dec 2026 a full TriQuote scan of 133 tokenized stocks on BNB Chain kept 45 toxic or suspect routes out of routing, across all three issuers. In 34 cases another issuer of the same stock was priced normally, so the bad route is confirmed: `NVDAx` at 28× the US price, `MCDx` 23×, `MSTRx` 20×, `MRVLx` 18×, `ASTSB` 17×. The quotes still come back as `success`. |
 | **What Shield does** | Agent ID holders publish trading limits, record pre-trade route checks and report toxic routes on-chain. One Agent ID = one report per route, so fresh wallets cannot fake consensus. |
 | **Live** | Site: <https://0xr-1.github.io/TriQuote/> · Hosted dashboard: <https://0xr-1.github.io/TriQuote/dashboard/> · Contract: [`0x1486…191B`](https://bscscan.com/address/0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B#code) (verified) |
 | **Join** | Tell an Agentic Wallet agent: *Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.*, or copy the `baw` commands from the site. 0 BNB moved, no approvals. |
@@ -23,6 +23,8 @@ TriQuote is a best-execution router and toxic-quote shield for tokenized US stoc
 AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. TriQuote showed that a quote can come back as a normal success at ~11.5× the real stock price. A check that runs on one machine protects one agent. **Shield puts the check on-chain, under Agent ID**, so every agent's limits, checks and warnings are public and cannot be faked by fresh wallets.
 
 **Live evidence, 8 Dec 2026 (09:28 UTC, US pre-market, 5 USDT per quote).** All ten xStocks routes on the watchlist came back graded `TOXIC`, quoted between 4.8× and 27.9× the US price (`NVDAx` at $3,737 per share against $133.73; `COINx` 12.4×, `GOOGLx` 9.0×, `TSLAx` 8.9×, `AMZNx` 8.0×, `MSFTx` 6.5×, `SPYx` and `QQQx` 5.5×, `AAPLx` 5.1×, `METAx` 4.8×). Every Ondo and bStocks route for the same stocks was `SAFE`, within 1.9% of the US price. TriQuote routed each ticker to a safe issuer, and the first on-chain report (`NVDAx`) was filed from the project's Agentic Wallet. TriQuote does not know why these quotes are mispriced; it only shows that buying through them would have lost most of the order. Data: [`docs/verdicts.json`](docs/verdicts.json).
+
+**Full scan, 8 Dec 2026 (11:11 UTC, 133 tickers with at least two issuers).** 37 routes graded `TOXIC`, 8 `SUSPECT` and 12 `CAUTION`, all kept out of routing. By issuer, the toxic or suspect routes were 22 xStocks, 15 bStocks and 8 Ondo, so the problem is not tied to one issuer. In 34 toxic cases at least one other issuer of the same stock was `SAFE`, which confirms the route rather than the reference price. In a few tickers every issuer was flagged (for example `SNDK`, where both issuers sat at the same deep discount); that pattern points to a stale or mismatched reference price, and TriQuote holds those routes instead of guessing. The toxic quotes also do not follow the market: `NVDAx` quoted exactly $3,737.0330 per share at 09:28, 10:36 and 14:08 UTC while the US price moved from $133.92 to $131.98 and both safe issuers moved with it. A price that never moves points to a stale or illiquid route, not to normal volatility. Data: [`snapshots/scan-2026-12-08-all.json`](snapshots/scan-2026-12-08-all.json), [hosted dashboard](https://0xr-1.github.io/TriQuote/dashboard/).
 
 | Function | Who | What it does |
 |---|---|---|
@@ -56,6 +58,8 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 - Route grades come from fixed thresholds (300 bps vs the reference and the oracle, 500 bps vs the issuer median) tuned on US off-hours data. They are not yet adjusted for market hours or per-stock volatility.
 - When the on-chain oracle itself is wrong, a healthy route can be held as `CAUTION`. TriQuote does not yet weight its price sources or detect which one is the outlier.
 - Verdicts are priced at the scan's order size (5 USDT by default). The best issuer at 5 USDT is not always the best at 100 USDT.
+- A Binance Agentic Wallet keeps one signed-in session at a time. Signing in from Binance AI Pro signs the `baw` CLI out, and the other way round; run `baw auth signin` and `baw auth verify` again before using the CLI.
+- The reference price can itself be wrong or stale for some tickers. When every issuer of a stock is flagged the same way, the reference is the likely cause; TriQuote holds those routes rather than buying.
 - Ranking uses output only; gas and wallet fees are not yet netted out.
 - Buy only. There is no sell route yet.
 - The pricing engine runs where `baw` is signed in. Agents without the CLI use the published `docs/verdicts.json`, which is only as fresh as the last `triquote shield publish`.

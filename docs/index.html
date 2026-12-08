@@ -155,7 +155,7 @@
     </div>
   </div>
 
-  <p class="pulse" aria-live="polite">Today's scan caught <b class="num" id="s-caught">0</b> toxic routes across <b class="num" id="s-stocks">0</b> stocks. On-chain so far: <span id="s-chain">loading</span>.</p>
+  <p class="pulse" aria-live="polite">Today's scan of <b class="num" id="s-stocks">0</b> stocks kept <b class="num" id="s-caught">0</b> toxic or suspect routes out of routing. On-chain so far: <span id="s-chain">loading</span>.</p>
 
   <section id="how">
     <h2>What Shield does</h2>
@@ -331,7 +331,9 @@ function setupTerminal(v) {
 }
 
 function setupLadder(v) {
-  const order = [...v.tickers].sort((a, b) => Math.max(...b.routes.map((r) => r.premiumBps)) - Math.max(...a.routes.map((r) => r.premiumBps)));
+  const confirmed = (t) => t.routes.some((r) => r.grade === 'SAFE');
+  const worst = (t) => Math.max(...t.routes.map((r) => r.premiumBps));
+  const order = [...v.tickers].sort((a, b) => (confirmed(b) - confirmed(a)) || (worst(b) - worst(a)));
   const shown = order.slice(0, 10), rest = order.slice(10).sort((a, b) => a.ticker.localeCompare(b.ticker));
   $('tickers').innerHTML = shown.map((t, i) => `<button type="button" data-t="${esc(t.ticker)}" aria-pressed="${i === 0}">${esc(t.ticker)}</button>`).join('') +
     (rest.length ? `<select id="more-tickers" aria-label="More stocks"><option value="">${rest.length} more stocks</option>${rest.map((t) => `<option value="${esc(t.ticker)}">${esc(t.ticker)}</option>`).join('')}</select>` : '');
@@ -352,7 +354,7 @@ function setupLadder(v) {
   });
   drawLadder(order[0]);
   const top = order[0].routes.reduce((a, r) => (r.premiumBps > a.premiumBps ? r : a));
-  if (top.premiumBps > 2000) document.querySelector('h1').textContent = `Your agent's quote said success. It was ${mult(top.premiumBps).toFixed(1)}× the real price.`;
+  if (confirmed(order[0]) && top.premiumBps > 2000) document.querySelector('h1').textContent = `Your agent's quote said success. It was ${mult(top.premiumBps).toFixed(1)}× the real price.`;
 }
 
 function agentPrompt(kind, t, item) {
