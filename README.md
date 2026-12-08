@@ -12,19 +12,19 @@ TriQuote is a best-execution router and toxic-quote shield for tokenized US stoc
 |---|---|
 | **Problem** | On 8 Dec 2026 a full TriQuote scan of 133 tokenized stocks on BNB Chain kept 45 toxic or suspect routes out of routing, across all three issuers. In 34 cases another issuer of the same stock was priced normally, so the bad route is confirmed: `NVDAx` at 28× the US price, `MCDx` 23×, `MSTRx` 20×, `MRVLx` 18×, `ASTSB` 17×. The quotes still come back as `success`. |
 | **What Shield does** | Agent ID holders publish trading limits, record pre-trade route checks and report toxic routes on-chain. One Agent ID = one report per route, so fresh wallets cannot fake consensus. |
-| **Live** | Site: <https://0xr-1.github.io/TriQuote/> · Hosted dashboard: <https://0xr-1.github.io/TriQuote/dashboard/> · Contract: [`0x1486…191B`](https://bscscan.com/address/0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B#code) (verified) |
-| **Join** | Tell an Agentic Wallet agent: *Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.*, or copy the `baw` commands from the site. 0 BNB moved, no approvals. |
+| **Live** | Site: <https://triquote.xyz/> · Hosted dashboard: <https://triquote.xyz/dashboard/> · Contract: [`0x1486…191B`](https://bscscan.com/address/0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B#code) (verified) |
+| **Join** | Tell an Agentic Wallet agent: *Read https://triquote.xyz/skill.md and set up TriQuote Shield on my Agentic Wallet. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.*, or copy the `baw` commands from the site. 0 BNB moved, no approvals. |
 | **Safety** | No owner, no payable function, no approvals, no transfers. Every write is a preview the user approves. |
 
 ## TriQuote Shield (Agent ID)
 
-**Site:** <https://0xr-1.github.io/TriQuote/> · **Agent skill:** [`docs/skill.md`](docs/skill.md) · **Contract:** [`shield/contracts/TriQuoteShield.sol`](shield/contracts/TriQuoteShield.sol)
+**Site:** <https://triquote.xyz/> · **Agent skill:** [`docs/skill.md`](docs/skill.md) · **Contract:** [`shield/contracts/TriQuoteShield.sol`](shield/contracts/TriQuoteShield.sol)
 
 AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. TriQuote showed that a quote can come back as a normal success at ~11.5× the real stock price. A check that runs on one machine protects one agent. **Shield puts the check on-chain, under Agent ID**, so every agent's limits, checks and warnings are public and cannot be faked by fresh wallets.
 
 **Live evidence, 8 Dec 2026 (09:28 UTC, US pre-market, 5 USDT per quote).** All ten xStocks routes on the watchlist came back graded `TOXIC`, quoted between 4.8× and 27.9× the US price (`NVDAx` at $3,737 per share against $133.73; `COINx` 12.4×, `GOOGLx` 9.0×, `TSLAx` 8.9×, `AMZNx` 8.0×, `MSFTx` 6.5×, `SPYx` and `QQQx` 5.5×, `AAPLx` 5.1×, `METAx` 4.8×). Every Ondo and bStocks route for the same stocks was `SAFE`, within 1.9% of the US price. TriQuote routed each ticker to a safe issuer, and the first on-chain report (`NVDAx`) was filed from the project's Agentic Wallet. TriQuote does not know why these quotes are mispriced; it only shows that buying through them would have lost most of the order. Data: [`docs/verdicts.json`](docs/verdicts.json).
 
-**Full scan, 8 Dec 2026 (11:11 UTC, 133 tickers with at least two issuers).** 37 routes graded `TOXIC`, 8 `SUSPECT` and 12 `CAUTION`, all kept out of routing. By issuer, the toxic or suspect routes were 22 xStocks, 15 bStocks and 8 Ondo, so the problem is not tied to one issuer. In 34 toxic cases at least one other issuer of the same stock was `SAFE`, which confirms the route rather than the reference price. In a few tickers every issuer was flagged (for example `SNDK`, where both issuers sat at the same deep discount); that pattern points to a stale or mismatched reference price, and TriQuote holds those routes instead of guessing. The toxic quotes also do not follow the market: `NVDAx` quoted exactly $3,737.0330 per share at 09:28, 10:36 and 14:08 UTC while the US price moved from $133.92 to $131.98 and both safe issuers moved with it. A price that never moves points to a stale or illiquid route, not to normal volatility. Data: [`snapshots/scan-2026-12-08-all.json`](snapshots/scan-2026-12-08-all.json), [hosted dashboard](https://0xr-1.github.io/TriQuote/dashboard/).
+**Full scan, 8 Dec 2026 (11:11 UTC, 133 tickers with at least two issuers).** 37 routes graded `TOXIC`, 8 `SUSPECT` and 12 `CAUTION`, all kept out of routing. By issuer, the toxic or suspect routes were 22 xStocks, 15 bStocks and 8 Ondo, so the problem is not tied to one issuer. In 34 toxic cases at least one other issuer of the same stock was `SAFE`, which confirms the route rather than the reference price. In a few tickers every issuer was flagged (for example `SNDK`, where both issuers sat at the same deep discount); that pattern points to a stale or mismatched reference price, and TriQuote holds those routes instead of guessing. The toxic quotes also do not follow the market: `NVDAx` quoted exactly $3,737.0330 per share at 09:28, 10:36 and 14:08 UTC while the US price moved from $133.92 to $131.98 and both safe issuers moved with it. A price that never moves points to a stale or illiquid route, not to normal volatility. Data: [`snapshots/scan-2026-12-08-all.json`](snapshots/scan-2026-12-08-all.json), [hosted dashboard](https://triquote.xyz/dashboard/).
 
 | Function | Who | What it does |
 |---|---|---|
@@ -38,7 +38,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 
 **How agents use it.** Agent ID holders act through their Agentic Wallet, so Shield is agent-first:
 
-1. Binance AI Pro, or any agent with the Agentic Wallet skill: *"Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B."* The address is in the prompt on purpose: Agentic Wallet only executes calls to a contract address the user gave. The agent uses ready calldata from the public [`docs/verdicts.json`](docs/verdicts.json) with `baw contract-call preview` → user approves → `execute`.
+1. Binance AI Pro, or any agent with the Agentic Wallet skill: *"Read https://triquote.xyz/skill.md and set up TriQuote Shield on my Agentic Wallet. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B."* The address is in the prompt on purpose: Agentic Wallet only executes calls to a contract address the user gave. The agent uses ready calldata from the public [`docs/verdicts.json`](docs/verdicts.json) with `baw contract-call preview` → user approves → `execute`.
 2. TriQuote CLI: `triquote shield set --max-bps 100`, `triquote shield check SPY`, `triquote shield report SPY`, `triquote shield status`. Each write prints a preview; nothing is sent without `triquote shield execute <requestId> --confirm`.
 3. `triquote best` and `triquote buy` read the caller's shield and the community flags before routing (`--no-shield` to skip).
 
@@ -100,7 +100,7 @@ On BSC the same stock exists as several different tokens. NVIDIA alone is `NVDAB
 
 ## What we observed in October (live, Saturday 10 Oct 2026, US market off-hours)
 
-These findings come from the first hackathon. The latest scan is in [At a glance](#at-a-glance) and on the [hosted dashboard](https://0xr-1.github.io/TriQuote/dashboard/).
+These findings come from the first hackathon. The latest scan is in [At a glance](#at-a-glance) and on the [hosted dashboard](https://triquote.xyz/dashboard/).
 
 All numbers below were produced by TriQuote against BSC mainnet, for a 5 USDT order unless a row says otherwise.
 
@@ -343,7 +343,7 @@ curl -s http://localhost:9000/ -H 'Content-Type: application/json' -d '{"jsonrpc
 
 ### Fastest: open the hosted dashboard
 
-<https://0xr-1.github.io/TriQuote/dashboard/> replays the latest recorded mainnet scan in the browser, with no install and no wallet.
+<https://triquote.xyz/dashboard/> replays the latest recorded mainnet scan in the browser, with no install and no wallet.
 
 ### Replay locally (no wallet needed)
 
