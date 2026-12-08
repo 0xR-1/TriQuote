@@ -60,6 +60,14 @@
   .box li { margin: 4px 0; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; }
   .warn { border: 1px solid var(--caution); background: #fdf6e6; padding: 14px 18px; font-size: 14px; }
+  .term { background: var(--card); border: 1px solid var(--line); padding: 20px; }
+  .term label { display: block; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .term input { width: 100%; font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 10px 12px; border: 1px solid var(--ink); background: #fff; }
+  .cmd { margin-top: 14px; }
+  .cmd .h { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .cmd pre { background: #15140f; color: #f6f3ec; padding: 12px 14px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 0; }
+  .reports { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 10px; }
   footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
   a { color: var(--accent); }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -77,7 +85,7 @@
 <body>
 <header><div class="wrap">
   <div class="brand">TriQuote <span>Shield</span></div>
-  <nav><a href="#join">Join</a><a href="#verdicts">Verdicts</a><a href="#contract">Contract</a><a href="https://github.com/0xR-1/TriQuote">GitHub</a></nav>
+  <nav><a href="#join">Join</a><a href="#terminal">Terminal</a><a href="#verdicts">Verdicts</a><a href="#contract">Contract</a><a href="https://github.com/0xR-1/TriQuote">GitHub</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -109,6 +117,23 @@
       <div class="step"><i>3</i><h3>Approve the preview</h3><p>You see the exact call: 0 BNB, no approvals, no transfers. Nothing is sent until you say yes.</p></div>
     </div>
     <div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset.</code><button data-copy="oneliner">Copy</button></div>
+  </section>
+
+  <section id="terminal">
+    <h2>Join from the terminal</h2>
+    <p class="sub">For developers with the Binance Agentic Wallet CLI (<span class="mono">baw</span>). Needs an Agent ID on the wallet and Developer Mode on. Each write is a preview first; nothing is sent until you run execute.</p>
+    <div class="term">
+      <label for="from">Your Agentic Wallet BSC address (from <span class="mono">baw wallet address --json</span>)</label>
+      <input id="from" placeholder="0x..." spellcheck="false" autocomplete="off">
+      <div class="cmd"><div class="h"><span>1. Preview: set your shield (standard, max 1% over the US price)</span><button class="small" data-copy="c-set">Copy</button></div><pre id="c-set"></pre></div>
+      <div class="cmd"><div class="h"><span>2. Execute: use the requestId the preview returned</span><button class="small" data-copy="c-exec">Copy</button></div><pre id="c-exec">baw contract-call execute --requestId &lt;requestId&gt; --json</pre></div>
+      <div class="cmd"><div class="h"><span>3. Optional: report a toxic route from the latest scan (one report per Agent ID per route)</span></div>
+        <div class="reports" id="c-reports"></div>
+        <pre id="c-report" style="margin-top:10px">Pick a route above.</pre>
+        <div style="text-align:right;margin-top:6px"><button class="small" data-copy="c-report">Copy</button></div>
+      </div>
+      <p class="hint">The preview shows the call, balance changes and risks. Check them before you execute. Value is always 0 BNB and no approvals are requested.</p>
+    </div>
   </section>
 
   <section id="verdicts">
@@ -194,10 +219,41 @@ function agentPrompt(kind, t, item) {
   return base + `Report the toxic ${t.ticker} route ${item.symbol} (${bps(item.premiumBps)} vs the US price) to TriQuote Shield.`;
 }
 
+
+let VERDICTS = null;
+let PICKED = null;
+const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a);
+function preview(from, data) {
+  return `baw contract-call preview --binanceChainId 56 --from ${from} --to ${SHIELD} --value 0 --inputData ${data} --json`;
+}
+function renderTerminal() {
+  if (!VERDICTS) return;
+  const raw = $('from').value.trim();
+  const from = isAddr(raw) ? raw : '<YOUR_AGENTIC_WALLET>';
+  $('c-set').textContent = preview(from, VERDICTS.setShieldPresets.standard.inputData);
+  $('c-report').textContent = PICKED ? preview(from, PICKED.inputData) : 'Pick a route above.';
+}
+function setupTerminal(v) {
+  VERDICTS = v;
+  const items = v.tickers.flatMap((t) => (t.reportToxic || []).map((r) => ({ ...r, ticker: t.ticker })));
+  $('c-reports').innerHTML = items.length
+    ? items.map((r, i) => `<button class="small" data-pick="${i}">${esc(r.symbol)} ${(r.premiumBps / 10000 + 1).toFixed(1)}×</button>`).join('')
+    : '<span class="why">No toxic routes in the latest scan.</span>';
+  $('c-reports').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-pick]');
+    if (!b) return;
+    PICKED = items[Number(b.dataset.pick)];
+    renderTerminal();
+  });
+  $('from').addEventListener('input', renderTerminal);
+  renderTerminal();
+}
+
 async function loadVerdicts(live) {
   let v;
   try { v = await (await fetch('verdicts.json', { cache: 'no-store' })).json(); } catch { $('rows').innerHTML = '<tr><td colspan="5">Verdicts unavailable.</td></tr>'; return; }
   if (v.shield) SHIELD = v.shield;
+  setupTerminal(v);
   $('addr').innerHTML = `<a href="https://bscscan.com/address/${SHIELD}#code">${SHIELD}</a>`;
   const counts = {};
   if (live) {

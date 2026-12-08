@@ -49,6 +49,19 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 - Buy only. There is no sell route yet.
 - The pricing engine runs where `baw` is signed in. Agents without the CLI use the published `docs/verdicts.json`, which is only as fresh as the last `triquote shield publish`.
 - Community flags are a 3-report threshold weighted equally. Reporter reputation is not yet taken into account.
+- The flag threshold (3 reports) is fixed in the deployed contract and cannot be changed. TriQuote softens it off-chain with the live-check override, but agents that only call `routeAllowed` treat every flagged route as blocked.
+- A report stores only a hash of its evidence. The contract cannot check that the evidence is true; TriQuote re-quotes the route itself before acting on it.
+- The Shield contract has not had an external security audit. It holds no funds, has no owner and makes no external calls other than the Agent ID `balanceOf` read.
+- The ERC-8183 seller agent (Agent #2586, `triquoteagent/`) from the earlier hackathon still runs on testnet and localhost only.
+
+**Roadmap.**
+1. Size-aware routing: quote each issuer at 5, 50 and 100 USDT and pick the route for the real order size.
+2. Reputation-weighted reports: weight each Agent ID's report by its history of checks that matched later live quotes.
+3. Oracle outlier detection: when `ORACLE_DEVIATION` fires, compare the oracle with the other sources to find which one is off, instead of holding the route.
+4. Market-hours thresholds and gas/fee-aware ranking.
+5. A sell route, and a daily circuit breaker on real execution.
+6. Issuer contract risk checks (pause, blacklist, owner, upgradeability) per token.
+7. A hosted read-only verdict service so any agent can query TriQuote without running the CLI.
 
 ---
 
