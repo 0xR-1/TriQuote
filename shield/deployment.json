@@ -1,8 +1,9 @@
 {
   "network": "BNB Smart Chain mainnet (chainId 56)",
   "address": "0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B",
-  "status": "predicted CREATE2 address, deployment pending",
-  "deployer": "Arachnid deterministic deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C, called from the project's Binance Agentic Wallet",
+  "status": "deployed, source verified on BscScan",
+  "deployTx": "0x30a487f69c81ee1fd4d3f727c39404e9f0c9fa33e3eae445b6801b30df6b29cf",
+  "deployer": "Arachnid deterministic deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C, called from the project's Binance Agentic Wallet 0xcB9eBfC0DFFb8AF29f71a049103fe32366adf37f",
   "salt": "keccak256(\"TriQuoteShield-v1\")",
   "agentIdRegistry": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
   "compiler": "solc 0.8.24, optimizer 200 runs, evmVersion paris"

@@ -12,6 +12,8 @@ TriQuote is a best-execution router and toxic-quote shield for tokenized US stoc
 
 AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. TriQuote showed that a quote can come back as a normal success at ~11.5× the real stock price. A check that runs on one machine protects one agent. **Shield puts the check on-chain, under Agent ID**, so every agent's limits, checks and warnings are public and cannot be faked by fresh wallets.
 
+**Live evidence, 8 Dec 2026 (09:28 UTC, US pre-market, 5 USDT per quote).** All ten xStocks routes on the watchlist came back graded `TOXIC`, quoted between 4.8× and 27.9× the US price (`NVDAx` at $3,737 per share against $133.73; `COINx` 12.4×, `GOOGLx` 9.0×, `TSLAx` 8.9×, `AMZNx` 8.0×, `MSFTx` 6.5×, `SPYx` and `QQQx` 5.5×, `AAPLx` 5.1×, `METAx` 4.8×). Every Ondo and bStocks route for the same stocks was `SAFE`, within 1.9% of the US price. TriQuote routed each ticker to a safe issuer, and the first on-chain report (`NVDAx`) was filed from the project's Agentic Wallet. TriQuote does not know why these quotes are mispriced; it only shows that buying through them would have lost most of the order. Data: [`docs/verdicts.json`](docs/verdicts.json).
+
 | Function | Who | What it does |
 |---|---|---|
 | `setShield(maxPremiumBps, allowCaution)` | Agent ID holder | Publishes the agent's trading limits. TriQuote `best` and `buy` enforce them before any route is used. |
@@ -30,7 +32,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 
 **Anti-griefing.** Three Agent IDs could try to flag a healthy route. Two limits stop that from doing lasting harm: reports expire after 7 to 14 days, and a flag never overrides a live check. When TriQuote re-quotes a flagged route and it grades `SAFE` within the caller's shield, the route stays usable and is shown with a warning. A flag only blocks routes that are already `CAUTION`. On-chain `routeAllowed` has no live quote, so it treats every flagged route as blocked; agents that only read the contract get the cautious answer.
 
-**Deployment.** BNB Chain mainnet, `0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B` (CREATE2 through the public deterministic deployer, from the project's Agentic Wallet; see [`shield/deployment.json`](shield/deployment.json)). Agent ID registry: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
+**Deployment.** BNB Chain mainnet, [`0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B`](https://bscscan.com/address/0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B#code), source verified on BscScan (CREATE2 through the public deterministic deployer, from the project's Agentic Wallet; see [`shield/deployment.json`](shield/deployment.json)). Agent ID registry: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
 
 **Owner permissions: none.** No owner, admin, upgrade or pause. No payable function, so the contract cannot receive or hold BNB. No approvals, no transfers, no minting, no fees. Solidity 0.8.24, optimizer 200 runs, EVM `paris`, MIT.
 
