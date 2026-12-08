@@ -245,6 +245,7 @@ export function buildVerdicts(rows, { scannedAt, shield = shieldAddress() } = {}
         token: quote.address,
         grade: quote.suspect ? "SUSPECT" : quote.grade,
         premiumBps: Math.round(quote.premiumBps ?? 0),
+        timesUsPrice: Number((1 + (quote.premiumBps ?? 0) / 10000).toFixed(2)),
         reasons: quote.reasons ?? [],
         explain: explainRoute(quote, row.reference?.price)
       })),
@@ -265,6 +266,7 @@ export function buildVerdicts(rows, { scannedAt, shield = shieldAddress() } = {}
         token: quote.address,
         symbol: quote.symbol,
         premiumBps: Math.round(quote.premiumBps ?? 0),
+        timesUsPrice: Number((1 + (quote.premiumBps ?? 0) / 10000).toFixed(2)),
         reasons: quote.reasons,
         explain: explainRoute(quote, row.reference?.price),
         inputData: encodeReportToxic({ token: quote.address, premiumBps: quote.premiumBps, evidenceHash: fingerprint(evidenceOf(row, quote)) })

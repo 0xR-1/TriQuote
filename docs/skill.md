@@ -46,6 +46,7 @@ Ask which limit the user wants, then preview that preset's `inputData` from `set
 Find the ticker (`SPY`, `NVDA`, …) in `tickers`:
 
 - Tell the user `best` (issuer, symbol, premium in bps) and every route whose `grade` is `TOXIC`, `SUSPECT` or `CAUTION`, explained in plain words from its `explain` list, and `lossAvoidedUsd` when present.
+- To say how many times the US price a route costs, quote its `timesUsPrice` field as written. Do not compute it from `premiumBps`.
 - **Never** buy a route graded `TOXIC` or `SUSPECT`, even if the user names that token.
 - If `scannedAt` is more than 24 hours old, say the verdict is stale and that prices may have changed.
 - Offer to record the check on-chain under the user's Agent ID: preview `recordCheck.inputData`.
