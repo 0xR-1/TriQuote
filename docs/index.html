@@ -21,16 +21,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<script>
+(() => { let t = null; try { t = localStorage.getItem('tq-theme'); } catch {} if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();
+</script>
 <style>
   :root {
     --fog: #0b0e11; --surface: #181a20; --raised: #1e2329; --code: #0b0e11; --ink: #eaecef; --body: #b7bdc6; --muted: #848e9c; --line: #2b3139;
     --toxic: #f6465d; --toxic-soft: rgba(246,70,93,.14); --safe: #2ebd85; --safe-soft: rgba(46,189,133,.14);
     --caution: #ff9f43; --caution-soft: rgba(255,159,67,.14); --shield: #f0b90b; --on-gold: #181a20;
+    --link: #f0b90b; --code-ink: #eaecef; --risk-ink: #ffc58a; --shadow: rgba(0,0,0,.6); color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --fog: #f5f6f8; --surface: #ffffff; --raised: #f0f1f3; --code: #181a20; --ink: #181a20; --body: #3c434d; --muted: #6b7480; --line: #e3e6ea;
+    --toxic: #d9304e; --toxic-soft: rgba(217,48,78,.1); --safe: #038a5a; --safe-soft: rgba(3,138,90,.1);
+    --caution: #b8640a; --caution-soft: rgba(232,140,20,.12);
+    --link: #9a6d00; --risk-ink: #6b4300; --shadow: rgba(24,26,32,.18); color-scheme: light;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--fog); color: var(--ink); font: 400 17px/1.55 Archivo, system-ui, sans-serif; font-variation-settings: "wdth" 100; }
-  a { color: var(--shield); }
+  body { margin: 0; background: var(--fog); color: var(--ink); font: 400 17px/1.55 Archivo, system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Nirmala UI", "Noto Sans Devanagari", sans-serif; font-variation-settings: "wdth" 100; }
+  a { color: var(--link); }
   :focus-visible { outline: 3px solid var(--shield); outline-offset: 2px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
   .num { font-variant-numeric: tabular-nums; }
@@ -40,6 +50,16 @@
   .brand svg { width: 28px; height: 28px; }
   nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 15px; }
   nav a:hover { color: var(--ink); }
+  .right { display: flex; align-items: center; gap: 8px; }
+  .theme { width: 40px; height: 40px; margin-left: 16px; border-radius: 50%; border: 1px solid var(--line); background: var(--raised); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .sun { display: none; }
+  :root[lang="hi"] h1, :root[lang="hi"] h2 { line-height: 1.2; }
+  :root[lang="zh-CN"] h1 { line-height: 1.12; }
+  .lang { margin-left: 16px; height: 40px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font: 600 14px Archivo, sans-serif; cursor: pointer; }
+  .theme { margin-left: 8px !important; }
+  :root[data-theme="light"] .theme .sun { display: inline; }
+  :root[data-theme="light"] .theme .moon { display: none; }
 
   .hero { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; padding: 40px 0 64px; }
   h1 { font-weight: 800; font-variation-settings: "wdth" 72; font-size: clamp(42px, 5.6vw, 68px); line-height: .96; letter-spacing: -.02em; margin: 0 0 24px; }
@@ -50,7 +70,7 @@
   .btn.primary { background: var(--shield); border-color: var(--shield); color: var(--on-gold); }
   .btn:hover { filter: brightness(1.08); }
 
-  .ladder { background: var(--surface); border-radius: 18px; padding: 24px 24px 18px; box-shadow: 0 1px 0 var(--line), 0 24px 48px -32px rgba(0,0,0,.6); }
+  .ladder { background: var(--surface); border-radius: 18px; padding: 24px 24px 18px; box-shadow: 0 1px 0 var(--line), 0 24px 48px -32px var(--shadow); }
   .ladder-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .ladder-head strong { font-size: 18px; }
   .ladder-head span { color: var(--muted); font-size: 14px; }
@@ -82,15 +102,15 @@
   .steps { margin: 0 0 20px; padding-left: 22px; color: var(--body); }
   .steps li { margin: 6px 0; }
   pre, .prompt code { font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .prompt { background: var(--code); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .prompt { background: var(--code); color: var(--code-ink); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
   .prompt code { display: block; white-space: pre-wrap; word-break: break-word; }
-  .copy { margin-top: 10px; font: 600 14px Archivo, sans-serif; background: transparent; border: 0; color: var(--shield); cursor: pointer; padding: 4px 0; }
+  .copy { margin-top: 10px; font: 600 14px Archivo, sans-serif; background: transparent; border: 0; color: var(--link); cursor: pointer; padding: 4px 0; }
   label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
   input { width: 100%; font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--raised); color: var(--ink); }
   input:focus { border-color: var(--shield); outline: none; }
   .cmd { margin-top: 16px; }
   .cmd-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
-  .cmd pre { margin: 0; background: var(--code); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; word-break: break-all; }
+  .cmd pre { margin: 0; background: var(--code); color: var(--code-ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; word-break: break-all; }
   .picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
   .picks button { font: 600 13px Archivo, sans-serif; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--toxic); background: transparent; color: var(--toxic); cursor: pointer; }
   .picks button[aria-pressed="true"] { background: var(--toxic); color: var(--fog); }
@@ -114,7 +134,7 @@
   .more-why[open] { display: block; }
   .more-why[open] summary::after { content: " ▴"; }
   @media (min-width: 701px) { th, td { padding: 11px 16px; } }
-  .ask { display: inline-block; margin-right: 6px; font: 600 13px Archivo, sans-serif; background: var(--raised); border: 1px solid var(--line); color: var(--shield); border-radius: 8px; padding: 5px 10px; margin: 0 0 6px; cursor: pointer; }
+  .ask { display: inline-block; margin-right: 6px; font: 600 13px Archivo, sans-serif; background: var(--raised); border: 1px solid var(--line); color: var(--link); border-radius: 8px; padding: 5px 10px; margin: 0 0 6px; cursor: pointer; }
   .ask:hover { border-color: var(--shield); }
   .meta { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
   .proof { font-size: 15px; color: var(--muted); margin: -8px 0 22px; }
@@ -171,7 +191,7 @@
   .facts dd { margin: 4px 0 0; color: var(--body); }
   .addr { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
 
-  .risk { margin: 72px 0 0; padding: 20px 24px; border-radius: 14px; background: var(--caution-soft); color: #ffc58a; font-size: 15px; }
+  .risk { margin: 72px 0 0; padding: 20px 24px; border-radius: 14px; background: var(--caution-soft); color: var(--risk-ink); font-size: 15px; }
   footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--shield); color: var(--on-gold); padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
@@ -191,96 +211,96 @@
 <body>
 <header><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2.5 6.5 11.5v18.8C6.5 46 17.4 58.4 32 61.5 46.6 58.4 57.5 46 57.5 30.3V11.5L32 2.5Z" fill="#F0B90B"/><path d="M32 7.6 11 15v15.3C11 43.4 20 53.6 32 56.4 44 53.6 53 43.4 53 30.3V15L32 7.6Z" fill="#181A20"/><rect x="17.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="38.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="28" y="30" width="8" height="17" rx="2.4" fill="#F6465D"/><rect x="28" y="12" width="8" height="12" rx="2.4" fill="#F6465D" transform="rotate(10 32 24)"/><path d="M14 26.5H50" stroke="#F0B90B" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.6 2.4"/></svg>TriQuote Shield</a>
-  <nav><a href="#how">How it works</a><a href="#join">Join</a><a href="#scan">Today's scan</a><a href="#contract">Contract</a><a href="dashboard/">Dashboard</a><a href="https://github.com/0xR-1/TriQuote">GitHub</a></nav>
+  <div class="right"><nav><a data-i18n href="#how">How it works</a><a data-i18n href="#join">Join</a><a data-i18n href="#scan">Today's scan</a><a data-i18n href="#contract">Contract</a><a data-i18n href="dashboard/">Dashboard</a><a href="https://github.com/0xR-1/TriQuote">GitHub</a></nav><select class="lang" id="lang" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="tr">Türkçe</option><option value="hi">हिन्दी</option></select><button class="theme" id="theme" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button></div>
 </div></header>
 
 <main class="wrap" id="top">
   <div class="hero">
     <div>
-      <h1>Your agent's quote said success. It was not the real price.</h1>
+      <h1 data-i18n>Your agent's quote said success. It was not the real price.</h1>
       <p class="proof" id="proof"></p>
-      <p class="lead">On BNB Chain one US stock trades as three tokens from three issuers: bStocks, Ondo and xStocks. TriQuote checks every route before your AI agent buys, and Shield lets Agent ID holders flag toxic routes on-chain, one vote per identity.</p>
+      <p data-i18n class="lead">On BNB Chain one US stock trades as three tokens from three issuers: bStocks, Ondo and xStocks. TriQuote checks every route before your AI agent buys, and Shield lets Agent ID holders flag toxic routes on-chain, one vote per identity.</p>
       <div class="actions">
-        <a class="btn primary" href="#join">Set up your shield</a>
-        <a class="btn" href="#scan">See today's scan</a>
+        <a data-i18n class="btn primary" href="#join">Set up your shield</a>
+        <a data-i18n class="btn" href="#scan">See today's scan</a>
       </div>
-      <p class="fine">Not investment advice. Read the <a href="#risk">risk warning</a>.</p>
+      <p data-i18n class="fine">Not investment advice. Read the <a href="#risk">risk warning</a>.</p>
     </div>
     <div class="ladder" aria-labelledby="ladder-title">
-      <div class="ladder-head"><strong id="ladder-title">Loading today's scan</strong><span id="ladder-time"></span></div>
+      <div class="ladder-head"><strong data-i18n id="ladder-title">Loading today's scan</strong><span id="ladder-time"></span></div>
       <svg id="ladder" viewBox="0 0 560 360" role="img" aria-label="Price per share for each issuer compared with the US price"></svg>
       <div class="tickers" id="tickers" role="group" aria-label="Choose a stock"></div>
-      <p class="ladder-note">Price per share on a log scale. 5 USDT quotes through a Binance Agentic Wallet.</p>
+      <p data-i18n class="ladder-note">Price per share on a log scale. 5 USDT quotes through a Binance Agentic Wallet.</p>
     </div>
   </div>
 
-  <p class="pulse" aria-live="polite">Today's scan priced <b class="num" id="s-stocks">…</b> stocks across three issuers and kept <b class="num" id="s-caught">…</b> toxic or suspect routes out of routing.<span id="s-chain-wrap"> On-chain so far: <span id="s-chain">loading</span>.</span></p>
+  <p data-i18n class="pulse" aria-live="polite">Today's scan priced <b class="num" id="s-stocks">…</b> stocks across three issuers and kept <b class="num" id="s-caught">…</b> toxic or suspect routes out of routing.<span id="s-chain-wrap"> On-chain so far: <span id="s-chain">loading</span>.</span></p>
 
   <section id="how">
-    <h2>What Shield does</h2>
-    <p class="sub">Every write needs an Agent ID. It is one per person and cannot be transferred, so a report is a real agent's vote, not a fresh wallet's.</p>
+    <h2 data-i18n>What Shield does</h2>
+    <p data-i18n class="sub">Every write needs an Agent ID. It is one per person and cannot be transferred, so a report is a real agent's vote, not a fresh wallet's.</p>
     <div class="how">
-      <div><h3>Publish your limits</h3><p>Your agent stores how far above the real US price it will ever pay. TriQuote enforces it before any route is used.</p><code>setShield</code></div>
-      <div><h3>Record the check</h3><p>Each pre-trade route check becomes an on-chain receipt under your Agent ID, including the toxic routes it caught.</p><code>recordCheck</code></div>
-      <div><h3>Flag toxic routes</h3><p>Three reports from three Agent IDs flag a route for everyone. A report counts for the week it is filed and the week after, and a live SAFE check always wins over a flag.</p><code>reportToxic</code></div>
+      <div><h3 data-i18n>Publish your limits</h3><p data-i18n>Your agent stores how far above the real US price it will ever pay. TriQuote enforces it before any route is used.</p><code>setShield</code></div>
+      <div><h3 data-i18n>Record the check</h3><p data-i18n>Each pre-trade route check becomes an on-chain receipt under your Agent ID, including the toxic routes it caught.</p><code>recordCheck</code></div>
+      <div><h3 data-i18n>Flag toxic routes</h3><p data-i18n>Three reports from three Agent IDs flag a route for everyone. A report counts for the week it is filed and the week after, and a live SAFE check always wins over a flag.</p><code>reportToxic</code></div>
     </div>
   </section>
 
   <section id="join">
-    <h2>Join in one transaction</h2>
+    <h2 data-i18n>Join in one transaction</h2>
     <ol class="prereq">
-      <li><b>Claim your Agent ID</b><span>Free, in the Binance App under Wallet, Agent ID.</span></li>
-      <li><b>Turn on Developer Mode</b><span>Binance App, Agentic Wallet, Settings.</span></li>
-      <li><b>Approve one preview</b><span>Nothing is sent before you approve. 0 BNB moves and no approvals are requested.</span></li>
+      <li><b data-i18n>Claim your Agent ID</b><span data-i18n>Free, in the Binance App under Wallet, Agent ID.</span></li>
+      <li><b data-i18n>Turn on Developer Mode</b><span>Binance App, Agentic Wallet, Settings.</span></li>
+      <li><b data-i18n>Approve one preview</b><span data-i18n>Nothing is sent before you approve. 0 BNB moves and no approvals are requested.</span></li>
     </ol>
     <form class="checker" id="checker">
-      <label for="who">Not sure where you stand? Check your Agentic Wallet address.</label>
-      <div class="checker-row"><input id="who" placeholder="0x…" spellcheck="false" autocomplete="off"><button class="btn primary" type="submit">Check</button></div>
+      <label data-i18n for="who">Not sure where you stand? Check your Agentic Wallet address.</label>
+      <div class="checker-row"><input id="who" placeholder="0x…" spellcheck="false" autocomplete="off"><button data-i18n class="btn primary" type="submit">Check</button></div>
       <p class="checker-out" id="who-out" aria-live="polite"></p>
     </form>
     <div class="tabs" role="tablist" aria-label="How to join">
-      <button type="button" role="tab" id="t-ai" aria-controls="p-ai" aria-selected="true">With your AI agent</button>
-      <button type="button" role="tab" id="t-cli" aria-controls="p-cli" aria-selected="false" tabindex="-1">From the terminal</button>
+      <button data-i18n type="button" role="tab" id="t-ai" aria-controls="p-ai" aria-selected="true">With your AI agent</button>
+      <button data-i18n type="button" role="tab" id="t-cli" aria-controls="p-cli" aria-selected="false" tabindex="-1">From the terminal</button>
     </div>
     <div class="path" id="p-ai" role="tabpanel" aria-labelledby="t-ai">
-      <p>Paste this into Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.</p>
-      <div class="code"><div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.</code></div><button class="copy-in" data-copy="oneliner">Copy</button></div>
+      <p data-i18n>Paste this into Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.</p>
+      <div class="code"><div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.</code></div><button data-i18n class="copy-in" data-copy="oneliner">Copy</button></div>
     </div>
     <div class="path" id="p-cli" role="tabpanel" aria-labelledby="t-cli" hidden>
-      <p>With the <code>baw</code> CLI. Your address stays in this browser tab.</p>
-      <label for="from">Your Agentic Wallet BSC address, from <code>baw wallet address --json</code></label>
+      <p data-i18n>With the <code>baw</code> CLI. Your address stays in this browser tab.</p>
+      <label data-i18n for="from">Your Agentic Wallet BSC address, from <code>baw wallet address --json</code></label>
       <input id="from" placeholder="0x…" spellcheck="false" autocomplete="off">
       <ol class="steps">
-          <li class="cmd"><div class="cmd-title">Preview your shield (max 1% over the US price)</div><div class="code"><pre id="c-set"></pre><button class="copy-in" data-copy="c-set">Copy</button></div></li>
-          <li class="cmd"><div class="cmd-title">Execute with the requestId from the preview</div><div class="code"><pre id="c-exec">baw contract-call execute --requestId &lt;requestId&gt; --json</pre><button class="copy-in" data-copy="c-exec">Copy</button></div></li>
-          <li class="cmd"><div class="cmd-title">Optional: report a toxic route from today's scan</div><div class="picks" id="c-reports" role="group" aria-label="Choose a toxic route"></div><div class="code"><pre id="c-report">Choose a route above.</pre><button class="copy-in" data-copy="c-report">Copy</button></div></li>
+          <li class="cmd"><div data-i18n class="cmd-title">Preview your shield (max 1% over the US price)</div><div class="code"><pre id="c-set"></pre><button data-i18n class="copy-in" data-copy="c-set">Copy</button></div></li>
+          <li class="cmd"><div data-i18n class="cmd-title">Execute with the requestId from the preview</div><div class="code"><pre id="c-exec">baw contract-call execute --requestId &lt;requestId&gt; --json</pre><button data-i18n class="copy-in" data-copy="c-exec">Copy</button></div></li>
+          <li class="cmd"><div data-i18n class="cmd-title">Optional: report a toxic route from today's scan</div><div class="picks" id="c-reports" role="group" aria-label="Choose a toxic route"></div><div class="code"><pre data-i18n id="c-report">Choose a route above.</pre><button data-i18n class="copy-in" data-copy="c-report">Copy</button></div></li>
       </ol>
     </div>
   </section>
 
   <section id="scan">
-    <h2>Today's scan</h2>
-    <p class="sub">Every issuer for each stock, graded against the US price, the on-chain oracle and the other issuers. Agents read the same data, with ready calldata, from <a href="verdicts.json">verdicts.json</a>. The full engine view is on the <a href="dashboard/">dashboard</a>.</p>
+    <h2 data-i18n>Today's scan</h2>
+    <p data-i18n class="sub">Every issuer for each stock, graded against the US price, the on-chain oracle and the other issuers. Agents read the same data, with ready calldata, from <a href="verdicts.json">verdicts.json</a>. The full engine view is on the <a href="dashboard/">dashboard</a>.</p>
     <div class="legend">
-      <span><i class="route TOXIC">toxic</i> priced far above the US price, also flagged by the oracle or the other issuers</span>
-      <span><i class="route SUSPECT">suspect</i> priced far below the US price</span>
-      <span><i class="route CAUTION">caution</i> close to the US price but off the on-chain oracle</span>
-      <span><i class="route SAFE">safe</i> within your limits on every check</span>
+      <span data-i18n><i class="route TOXIC">toxic</i> priced far above the US price, also flagged by the oracle or the other issuers</span>
+      <span data-i18n><i class="route SUSPECT">suspect</i> priced far below the US price</span>
+      <span data-i18n><i class="route CAUTION">caution</i> close to the US price but off the on-chain oracle</span>
+      <span data-i18n><i class="route SAFE">safe</i> within your limits on every check</span>
     </div>
     <div class="tools">
-      <input id="q" type="search" placeholder="Find a stock, e.g. NVDA" aria-label="Find a stock" autocomplete="off" spellcheck="false">
+      <input id="q" type="search" data-i18n-ph placeholder="Find a stock, e.g. NVDA" aria-label="Find a stock" autocomplete="off" spellcheck="false">
       <div class="filters" role="group" aria-label="Show">
-        <button type="button" data-f="flagged" aria-pressed="true">Flagged</button>
-        <button type="button" data-f="toxic" aria-pressed="false">Toxic or suspect</button>
-        <button type="button" data-f="caution" aria-pressed="false">Caution</button>
-        <button type="button" data-f="safe" aria-pressed="false">All safe</button>
+        <button data-i18n type="button" data-f="flagged" aria-pressed="true">Flagged</button>
+        <button data-i18n type="button" data-f="toxic" aria-pressed="false">Toxic or suspect</button>
+        <button data-i18n type="button" data-f="caution" aria-pressed="false">Caution</button>
+        <button data-i18n type="button" data-f="safe" aria-pressed="false">All safe</button>
       </div>
     </div>
     <div class="table-wrap">
       <table>
         <caption class="sr">Today's scan: routes for each stock, the best safe route, on-chain reports and agent prompts</caption>
-        <thead><tr><th>Stock</th><th>Routes</th><th>Best safe route</th><th>On-chain reports</th><th>Copy a prompt for your agent</th></tr></thead>
-        <tbody id="rows"><tr><td colspan="5">Loading today's scan…</td></tr></tbody>
+        <thead><tr><th data-i18n>Stock</th><th data-i18n>Routes</th><th data-i18n>Best safe route</th><th data-i18n>On-chain reports</th><th data-i18n>Copy a prompt for your agent</th></tr></thead>
+        <tbody id="rows"><tr><td data-i18n colspan="5">Loading today's scan…</td></tr></tbody>
       </table>
     </div>
     <button class="more" id="show-flagged" type="button" hidden></button> <button class="more" id="show-calm" type="button" hidden></button>
@@ -288,40 +308,55 @@
   </section>
 
   <section id="contract">
-    <h2>Contract and safety</h2>
+    <h2 data-i18n>Contract and safety</h2>
     <div class="facts">
       <dl>
-        <dt>Shield contract on BNB Chain</dt>
-        <dd><span class="addr" id="addr"></span> <button class="copy" data-copy="addr-text">Copy address</button><span id="addr-text" hidden>0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B</span></dd>
-        <dt>Agent ID check</dt>
-        <dd>Every write requires <code>balanceOf(sender) &gt; 0</code> on the Agent ID registry <span class="addr">0x60B9…022F</span>.</dd>
-        <dt>Anti-griefing</dt>
-        <dd>Reports run in 7-day periods and count for the period they are filed in and the next one, so a report lasts 7 to 14 days. In TriQuote, a flagged route that re-quotes as SAFE within your limits stays usable and shows a warning.</dd>
+        <dt data-i18n>Shield contract on BNB Chain</dt>
+        <dd><span class="addr" id="addr"></span> <button data-i18n class="copy" data-copy="addr-text">Copy address</button><span id="addr-text" hidden>0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B</span></dd>
+        <dt data-i18n>Agent ID check</dt>
+        <dd data-i18n>Every write requires <code>balanceOf(sender) &gt; 0</code> on the Agent ID registry <span class="addr">0x60B9…022F</span>.</dd>
+        <dt data-i18n>Anti-griefing</dt>
+        <dd data-i18n>Reports run in 7-day periods and count for the period they are filed in and the next one, so a report lasts 7 to 14 days. In TriQuote, a flagged route that re-quotes as SAFE within your limits stays usable and shows a warning.</dd>
       </dl>
       <dl>
-        <dt>Owner permissions: none</dt>
-        <dd>No owner, admin, upgrade or pause. No payable function, so it cannot hold BNB. No approvals, transfers, minting or fees.</dd>
-        <dt>This site</dt>
-        <dd>Reads public chain data only. No login, no QR or pairing codes, no sessions, and no keys or seed phrases are ever requested.</dd>
-        <dt>Open source</dt>
-        <dd>MIT licensed and verified on BscScan. <a href="https://github.com/0xR-1/TriQuote">Read the code and tests</a>.</dd>
+        <dt data-i18n>Owner permissions: none</dt>
+        <dd data-i18n>No owner, admin, upgrade or pause. No payable function, so it cannot hold BNB. No approvals, transfers, minting or fees.</dd>
+        <dt data-i18n>This site</dt>
+        <dd data-i18n>Reads public chain data only. No login, no QR or pairing codes, no sessions, and no keys or seed phrases are ever requested.</dd>
+        <dt data-i18n>Open source</dt>
+        <dd data-i18n>MIT licensed and verified on BscScan. <a href="https://github.com/0xR-1/TriQuote">Read the code and tests</a>.</dd>
       </dl>
     </div>
   </section>
 
-  <p class="risk" id="risk"><b>Risk warning.</b> Tokenized stocks are volatile and liquidity can be thin, especially outside US market hours. Quotes change quickly and a verdict can be out of date. TriQuote is a safety check, not investment advice, and does not promise any return. Check every transaction your agent previews before you approve it.</p>
+  <p data-i18n class="risk" id="risk"><b>Risk warning.</b> Tokenized stocks are volatile and liquidity can be thin, especially outside US market hours. Quotes change quickly and a verdict can be out of date. TriQuote is a safety check, not investment advice, and does not promise any return. Check every transaction your agent previews before you approve it.</p>
 </main>
 
-<footer><div class="wrap">TriQuote Shield is an independent open-source project built for the Agent ID Hackathon. It is not affiliated with or endorsed by Binance or BNB Chain.</div></footer>
-<div class="toast" id="toast" role="status">Copied</div>
+<footer><div data-i18n class="wrap">TriQuote Shield is an independent open-source project built for the Agent ID Hackathon. It is not affiliated with or endorsed by Binance or BNB Chain.</div></footer>
+<div data-i18n class="toast" id="toast" role="status">Copied</div>
 
 <script>
 const RPC = 'https://bsc-dataseed.bnbchain.org';
 const SEL = { memberCount: '0x11aee380', totalChecks: '0x162e2264', totalReports: '0xb00eba4f', reportCount: '0x35ca0003' };
 let SHIELD = '0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B';
-const COLORS = { SAFE: '#2ebd85', CAUTION: '#ff9f43', TOXIC: '#f6465d', SUSPECT: '#f6465d' };
+const COLORS = { SAFE: 'var(--safe)', CAUTION: 'var(--caution)', TOXIC: 'var(--toxic)', SUSPECT: 'var(--toxic)' };
 
 const $ = (id) => document.getElementById(id);
+const I18N = {"zh": {"How it works": "工作原理", "Join": "加入", "Today's scan": "今日扫描", "Contract": "合约", "Dashboard": "仪表盘", "Your agent's quote said success. It was not the real price.": "你的代理收到的报价显示成功，但那不是真实价格。", "Your agent's quote said success. It was {x}× the real price.": "你的代理收到的报价显示成功，价格却是真实价格的 {x} 倍。", "On BNB Chain one US stock trades as three tokens from three issuers: bStocks, Ondo and xStocks. TriQuote checks every route before your AI agent buys, and Shield lets Agent ID holders flag toxic routes on-chain, one vote per identity.": "在 BNB Chain 上，同一只美股由三家发行方以三种代币交易：bStocks、Ondo 和 xStocks。TriQuote 会在你的 AI 代理买入前检查每条路线，Shield 让 Agent ID 持有者在链上标记有毒路线，每个身份一票。", "Set up your shield": "设置你的 Shield", "See today's scan": "查看今日扫描", "Not investment advice. Read the <a href=\"#risk\">risk warning</a>.": "非投资建议。请阅读<a href=\"#risk\">风险提示</a>。", "Loading today's scan": "正在加载今日扫描", "Price per share on a log scale. 5 USDT quotes through a Binance Agentic Wallet.": "每股价格，对数刻度。通过 Binance Agentic Wallet 获取的 5 USDT 报价。", "Today's scan priced <b class=\"num\" id=\"s-stocks\">…</b> stocks across three issuers and kept <b class=\"num\" id=\"s-caught\">…</b> toxic or suspect routes out of routing.<span id=\"s-chain-wrap\"> On-chain so far: <span id=\"s-chain\">loading</span>.</span>": "今日扫描对三家发行方的 <b class=\"num\" id=\"s-stocks\">…</b> 只股票报价，并拦下 <b class=\"num\" id=\"s-caught\">…</b> 条有毒或可疑路线。<span id=\"s-chain-wrap\">链上至今：<span id=\"s-chain\">加载中</span>。</span>", "{m} Agent ID holders joined, {c} route checks recorded and {r} toxic reports filed": "{m} 位 Agent ID 持有者已加入，记录了 {c} 次路线检查，提交了 {r} 份有毒报告", "What Shield does": "Shield 做什么", "Every write needs an Agent ID. It is one per person and cannot be transferred, so a report is a real agent's vote, not a fresh wallet's.": "每次写入都需要 Agent ID。它每人一个且不可转让，所以每份报告都是真实代理的一票，而不是新钱包的一票。", "Publish your limits": "公布你的限额", "Your agent stores how far above the real US price it will ever pay. TriQuote enforces it before any route is used.": "你的代理会记录它最多愿意比美股真实价格高出多少。TriQuote 会在使用任何路线前执行这个限额。", "Record the check": "记录检查", "Each pre-trade route check becomes an on-chain receipt under your Agent ID, including the toxic routes it caught.": "每次交易前的路线检查都会成为你 Agent ID 名下的链上凭证，包括它拦下的有毒路线。", "Flag toxic routes": "标记有毒路线", "Three reports from three Agent IDs flag a route for everyone. A report counts for the week it is filed and the week after, and a live SAFE check always wins over a flag.": "来自三个 Agent ID 的三份报告会为所有人标记一条路线。报告在提交当周和下一周有效，而实时的 SAFE 检查始终优先于标记。", "Join in one transaction": "一笔交易即可加入", "Claim your Agent ID": "领取你的 Agent ID", "Free, in the Binance App under Wallet, Agent ID.": "免费，在 Binance App 的 Wallet, Agent ID 中领取。", "Turn on Developer Mode": "开启 Developer Mode", "Approve one preview": "批准一次预览", "Nothing is sent before you approve. 0 BNB moves and no approvals are requested.": "在你批准之前不会发送任何内容。不转移 BNB，也不请求任何授权。", "Not sure where you stand? Check your Agentic Wallet address.": "不确定自己的状态？检查你的 Agentic Wallet 地址。", "Check": "检查", "With your AI agent": "使用你的 AI 代理", "From the terminal": "使用终端", "Paste this into Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.": "把它粘贴到 Binance AI Pro 或任何带有 Agentic Wallet 技能的代理中。提示词里包含合约地址，因为 Agentic Wallet 只会写入由你提供的合约地址。", "With the <code>baw</code> CLI. Your address stays in this browser tab.": "使用 <code>baw</code> CLI。你的地址只保留在此浏览器标签页中。", "Your Agentic Wallet BSC address, from <code>baw wallet address --json</code>": "你的 Agentic Wallet BSC 地址，来自 <code>baw wallet address --json</code>", "Preview your shield (max 1% over the US price)": "预览你的 Shield（最多高于美股价格 1%）", "Execute with the requestId from the preview": "使用预览返回的 requestId 执行", "Optional: report a toxic route from today's scan": "可选：从今日扫描中报告一条有毒路线", "Choose a route above.": "请先在上方选择一条路线。", "No toxic routes in today's scan.": "今日扫描没有有毒路线。", "Copy": "复制", "Copied": "已复制", "✓ Copied": "✓ 已复制", "Every issuer for each stock, graded against the US price, the on-chain oracle and the other issuers. Agents read the same data, with ready calldata, from <a href=\"verdicts.json\">verdicts.json</a>. The full engine view is on the <a href=\"dashboard/\">dashboard</a>.": "每只股票的每个发行方，都会与美股价格、链上预言机和其他发行方对比评级。代理从 <a href=\"verdicts.json\">verdicts.json</a> 读取同样的数据和现成的 calldata。完整引擎视图见<a href=\"dashboard/\">仪表盘</a>。", "<i class=\"route TOXIC\">toxic</i> priced far above the US price, also flagged by the oracle or the other issuers": "<i class=\"route TOXIC\">有毒</i> 价格远高于美股价格，且被预言机或其他发行方标记", "<i class=\"route SUSPECT\">suspect</i> priced far below the US price": "<i class=\"route SUSPECT\">可疑</i> 价格远低于美股价格", "<i class=\"route CAUTION\">caution</i> close to the US price but off the on-chain oracle": "<i class=\"route CAUTION\">警告</i> 接近美股价格，但偏离链上预言机", "<i class=\"route SAFE\">safe</i> within your limits on every check": "<i class=\"route SAFE\">安全</i> 所有检查都在你的限额内", "toxic": "有毒", "suspect": "可疑", "caution": "警告", "safe": "安全", "Flagged": "已标记", "Toxic or suspect": "有毒或可疑", "Caution": "警告", "All safe": "全部安全", "Find a stock, e.g. NVDA": "查找股票，例如 NVDA", "Stock": "股票", "Routes": "路线", "Best safe route": "最佳安全路线", "On-chain reports": "链上报告", "Copy a prompt for your agent": "为你的代理复制提示词", "Loading today's scan…": "正在加载今日扫描…", "Today's scan could not be loaded. Refresh the page to try again.": "今日扫描无法加载。请刷新页面重试。", "None yet": "暂无", "No safe route": "没有安全路线", "Why": "原因", "(flagged)": "（已标记）", "Check {t}": "检查 {t}", "Report {s}": "报告 {s}", "Show {n} more flagged stocks": "再显示 {n} 只已标记股票", "Show {n} stocks where every route is safe": "显示 {n} 只所有路线都安全的股票", "Scanned {stamp} with 5 USDT quotes.": "扫描时间 {stamp}，报价金额 5 USDT。", "This scan is more than 24 hours old, so prices may have changed.": "此扫描已超过 24 小时，价格可能已变化。", "The {sym} route in today's scan, {time}.": "今日扫描中的 {sym} 路线，{time}。", "See it in the table": "在表格中查看", "{ticker}: {n} tokens, one stock": "{ticker}：{n} 个代币，同一只股票", "{names} {price}, {x}× the US price": "{names} {price}，美股价格的 {x} 倍", "{names} {grade}, within {p}%": "{names} {grade}，偏差 {p}% 以内", "US price {price}": "美股价格 {price}", "{n} more stocks": "另外 {n} 只股票", "Enter a full address: 0x followed by 40 characters.": "请输入完整地址：0x 后接 40 个字符。", "Checking BNB Chain…": "正在查询 BNB Chain…", "✓ This address holds an Agent ID and has already joined Shield.": "✓ 该地址持有 Agent ID，并且已加入 Shield。", "✓ This address holds an Agent ID. It has not joined Shield yet: copy the prompt below.": "✓ 该地址持有 Agent ID，但还未加入 Shield：复制下方提示词。", "No Agent ID on this address yet. Claim it in the Binance App first (step 1), then check again.": "该地址还没有 Agent ID。请先在 Binance App 中领取（第 1 步），然后再检查。", "BNB Chain could not be reached. Try again in a moment.": "无法连接 BNB Chain，请稍后重试。", "Contract and safety": "合约与安全", "Shield contract on BNB Chain": "BNB Chain 上的 Shield 合约", "Copy address": "复制地址", "Agent ID check": "Agent ID 校验", "Every write requires <code>balanceOf(sender) &gt; 0</code> on the Agent ID registry <span class=\"addr\">0x60B9…022F</span>.": "每次写入都要求 Agent ID 注册合约 <span class=\"addr\">0x60B9…022F</span> 上的 <code>balanceOf(sender) &gt; 0</code>。", "Anti-griefing": "防恶意举报", "Reports run in 7-day periods and count for the period they are filed in and the next one, so a report lasts 7 to 14 days. In TriQuote, a flagged route that re-quotes as SAFE within your limits stays usable and shows a warning.": "报告以 7 天为一个周期，在提交的周期和下一个周期内有效，所以一份报告持续 7 到 14 天。在 TriQuote 中，被标记的路线如果重新报价为 SAFE 且在你的限额内，仍可使用并会显示警告。", "Owner permissions: none": "所有者权限：无", "No owner, admin, upgrade or pause. No payable function, so it cannot hold BNB. No approvals, transfers, minting or fees.": "没有所有者、管理员、升级或暂停功能。没有 payable 函数，因此无法持有 BNB。没有授权、转账、铸造或费用。", "This site": "本网站", "Reads public chain data only. No login, no QR or pairing codes, no sessions, and no keys or seed phrases are ever requested.": "只读取公开的链上数据。不需要登录，没有二维码或配对码，没有会话，也绝不会索取私钥或助记词。", "Open source": "开源", "MIT licensed and verified on BscScan. <a href=\"https://github.com/0xR-1/TriQuote\">Read the code and tests</a>.": "MIT 许可，已在 BscScan 验证。<a href=\"https://github.com/0xR-1/TriQuote\">查看代码和测试</a>。", "<b>Risk warning.</b> Tokenized stocks are volatile and liquidity can be thin, especially outside US market hours. Quotes change quickly and a verdict can be out of date. TriQuote is a safety check, not investment advice, and does not promise any return. Check every transaction your agent previews before you approve it.": "<b>风险提示。</b>代币化股票波动较大，流动性可能不足，尤其是在美股交易时段之外。报价变化很快，评级可能过时。TriQuote 是安全检查工具，不是投资建议，也不承诺任何收益。在批准之前，请检查你的代理预览的每一笔交易。", "TriQuote Shield is an independent open-source project built for the Agent ID Hackathon. It is not affiliated with or endorsed by Binance or BNB Chain.": "TriQuote Shield 是为 Agent ID 黑客松打造的独立开源项目，与 Binance 或 BNB Chain 无关联，也未获其背书。"}, "tr": {"How it works": "Nasıl çalışır", "Join": "Katıl", "Today's scan": "Bugünkü tarama", "Contract": "Kontrat", "Dashboard": "Panel", "Your agent's quote said success. It was not the real price.": "Ajanınızın teklifi başarılı göründü. Ama gerçek fiyat değildi.", "Your agent's quote said success. It was {x}× the real price.": "Ajanınızın teklifi başarılı göründü. Fiyat gerçeğin {x} katıydı.", "On BNB Chain one US stock trades as three tokens from three issuers: bStocks, Ondo and xStocks. TriQuote checks every route before your AI agent buys, and Shield lets Agent ID holders flag toxic routes on-chain, one vote per identity.": "BNB Chain'de tek bir ABD hissesi üç ihraççıdan üç ayrı token olarak işlem görür: bStocks, Ondo ve xStocks. TriQuote, AI ajanınız almadan önce her rotayı kontrol eder; Shield ise Agent ID sahiplerinin zararlı rotaları zincir üstünde işaretlemesini sağlar, kimlik başına bir oy.", "Set up your shield": "Shield'ınızı kurun", "See today's scan": "Bugünkü taramayı gör", "Not investment advice. Read the <a href=\"#risk\">risk warning</a>.": "Yatırım tavsiyesi değildir. <a href=\"#risk\">Risk uyarısını</a> okuyun.", "Loading today's scan": "Bugünkü tarama yükleniyor", "Price per share on a log scale. 5 USDT quotes through a Binance Agentic Wallet.": "Hisse başına fiyat, logaritmik ölçek. Binance Agentic Wallet üzerinden 5 USDT'lik teklifler.", "Today's scan priced <b class=\"num\" id=\"s-stocks\">…</b> stocks across three issuers and kept <b class=\"num\" id=\"s-caught\">…</b> toxic or suspect routes out of routing.<span id=\"s-chain-wrap\"> On-chain so far: <span id=\"s-chain\">loading</span>.</span>": "Bugünkü tarama üç ihraççıda <b class=\"num\" id=\"s-stocks\">…</b> hisseyi fiyatladı ve <b class=\"num\" id=\"s-caught\">…</b> zararlı veya şüpheli rotayı yönlendirme dışında tuttu.<span id=\"s-chain-wrap\"> Zincir üstünde şu ana kadar: <span id=\"s-chain\">yükleniyor</span>.</span>", "{m} Agent ID holders joined, {c} route checks recorded and {r} toxic reports filed": "{m} Agent ID sahibi katıldı, {c} rota kontrolü kaydedildi ve {r} zararlı rota bildirildi", "What Shield does": "Shield ne yapar", "Every write needs an Agent ID. It is one per person and cannot be transferred, so a report is a real agent's vote, not a fresh wallet's.": "Her yazma işlemi bir Agent ID gerektirir. Kişi başına bir tanedir ve devredilemez; bu yüzden her bildirim yeni bir cüzdanın değil, gerçek bir ajanın oyudur.", "Publish your limits": "Limitlerinizi yayınlayın", "Your agent stores how far above the real US price it will ever pay. TriQuote enforces it before any route is used.": "Ajanınız, gerçek ABD fiyatının en fazla ne kadar üstünde ödeyeceğini kaydeder. TriQuote bunu herhangi bir rota kullanılmadan önce uygular.", "Record the check": "Kontrolü kaydedin", "Each pre-trade route check becomes an on-chain receipt under your Agent ID, including the toxic routes it caught.": "İşlem öncesi her rota kontrolü, yakaladığı zararlı rotalar dahil, Agent ID'niz altında zincir üstü bir makbuz olur.", "Flag toxic routes": "Zararlı rotaları işaretleyin", "Three reports from three Agent IDs flag a route for everyone. A report counts for the week it is filed and the week after, and a live SAFE check always wins over a flag.": "Üç Agent ID'den gelen üç bildirim bir rotayı herkes için işaretler. Bildirim, verildiği hafta ve sonraki hafta geçerlidir; canlı bir SAFE kontrolü her zaman işaretin önüne geçer.", "Join in one transaction": "Tek işlemle katılın", "Claim your Agent ID": "Agent ID'nizi alın", "Free, in the Binance App under Wallet, Agent ID.": "Ücretsiz; Binance App'te Wallet, Agent ID altında.", "Turn on Developer Mode": "Developer Mode'u açın", "Approve one preview": "Tek bir önizlemeyi onaylayın", "Nothing is sent before you approve. 0 BNB moves and no approvals are requested.": "Siz onaylamadan hiçbir şey gönderilmez. 0 BNB hareket eder ve hiçbir harcama onayı istenmez.", "Not sure where you stand? Check your Agentic Wallet address.": "Durumunuzdan emin değil misiniz? Agentic Wallet adresinizi kontrol edin.", "Check": "Kontrol et", "With your AI agent": "AI ajanınızla", "From the terminal": "Terminalden", "Paste this into Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.": "Bunu Binance AI Pro'ya veya Agentic Wallet becerisine sahip herhangi bir ajana yapıştırın. İstem kontrat adresini içerir, çünkü Agentic Wallet yalnızca sizden gelen bir kontrat adresine yazar.", "With the <code>baw</code> CLI. Your address stays in this browser tab.": "<code>baw</code> CLI ile. Adresiniz bu tarayıcı sekmesinde kalır.", "Your Agentic Wallet BSC address, from <code>baw wallet address --json</code>": "<code>baw wallet address --json</code> komutundan Agentic Wallet BSC adresiniz", "Preview your shield (max 1% over the US price)": "Shield'ınızı önizleyin (ABD fiyatının en fazla %1 üstü)", "Execute with the requestId from the preview": "Önizlemedeki requestId ile çalıştırın", "Optional: report a toxic route from today's scan": "İsteğe bağlı: bugünkü taramadan zararlı bir rota bildirin", "Choose a route above.": "Yukarıdan bir rota seçin.", "No toxic routes in today's scan.": "Bugünkü taramada zararlı rota yok.", "Copy": "Kopyala", "Copied": "Kopyalandı", "✓ Copied": "✓ Kopyalandı", "Every issuer for each stock, graded against the US price, the on-chain oracle and the other issuers. Agents read the same data, with ready calldata, from <a href=\"verdicts.json\">verdicts.json</a>. The full engine view is on the <a href=\"dashboard/\">dashboard</a>.": "Her hissenin her ihraççısı ABD fiyatına, zincir üstü oracle'a ve diğer ihraççılara göre derecelendirilir. Ajanlar aynı veriyi hazır calldata ile <a href=\"verdicts.json\">verdicts.json</a> dosyasından okur. Motorun tam görünümü <a href=\"dashboard/\">panelde</a>.", "<i class=\"route TOXIC\">toxic</i> priced far above the US price, also flagged by the oracle or the other issuers": "<i class=\"route TOXIC\">zararlı</i> ABD fiyatının çok üstünde, oracle veya diğer ihraççılar tarafından da işaretlenmiş", "<i class=\"route SUSPECT\">suspect</i> priced far below the US price": "<i class=\"route SUSPECT\">şüpheli</i> ABD fiyatının çok altında", "<i class=\"route CAUTION\">caution</i> close to the US price but off the on-chain oracle": "<i class=\"route CAUTION\">dikkat</i> ABD fiyatına yakın ama zincir üstü oracle'dan sapıyor", "<i class=\"route SAFE\">safe</i> within your limits on every check": "<i class=\"route SAFE\">güvenli</i> tüm kontrollerde limitleriniz içinde", "toxic": "zararlı", "suspect": "şüpheli", "caution": "dikkat", "safe": "güvenli", "Flagged": "İşaretli", "Toxic or suspect": "Zararlı veya şüpheli", "Caution": "Dikkat", "All safe": "Tamamen güvenli", "Find a stock, e.g. NVDA": "Hisse bulun, ör. NVDA", "Stock": "Hisse", "Routes": "Rotalar", "Best safe route": "En iyi güvenli rota", "On-chain reports": "Zincir üstü bildirimler", "Copy a prompt for your agent": "Ajanınız için istem kopyalayın", "Loading today's scan…": "Bugünkü tarama yükleniyor…", "Today's scan could not be loaded. Refresh the page to try again.": "Bugünkü tarama yüklenemedi. Tekrar denemek için sayfayı yenileyin.", "None yet": "Henüz yok", "No safe route": "Güvenli rota yok", "Why": "Neden", "(flagged)": "(işaretli)", "Check {t}": "{t} kontrol", "Report {s}": "{s} bildir", "Show {n} more flagged stocks": "{n} işaretli hisse daha göster", "Show {n} stocks where every route is safe": "Tüm rotaları güvenli {n} hisseyi göster", "Scanned {stamp} with 5 USDT quotes.": "{stamp} tarihinde 5 USDT'lik tekliflerle tarandı.", "This scan is more than 24 hours old, so prices may have changed.": "Bu tarama 24 saatten eski, fiyatlar değişmiş olabilir.", "The {sym} route in today's scan, {time}.": "Bugünkü taramadaki {sym} rotası, {time}.", "See it in the table": "Tabloda görün", "{ticker}: {n} tokens, one stock": "{ticker}: {n} token, tek hisse", "{names} {price}, {x}× the US price": "{names} {price}, ABD fiyatının {x} katı", "{names} {grade}, within {p}%": "{names} {grade}, %{p} içinde", "US price {price}": "ABD fiyatı {price}", "{n} more stocks": "{n} hisse daha", "Enter a full address: 0x followed by 40 characters.": "Tam bir adres girin: 0x ve ardından 40 karakter.", "Checking BNB Chain…": "BNB Chain kontrol ediliyor…", "✓ This address holds an Agent ID and has already joined Shield.": "✓ Bu adreste bir Agent ID var ve Shield'a zaten katılmış.", "✓ This address holds an Agent ID. It has not joined Shield yet: copy the prompt below.": "✓ Bu adreste bir Agent ID var. Henüz Shield'a katılmadı: aşağıdaki istemi kopyalayın.", "No Agent ID on this address yet. Claim it in the Binance App first (step 1), then check again.": "Bu adreste henüz Agent ID yok. Önce Binance App'te alın (1. adım), sonra tekrar kontrol edin.", "BNB Chain could not be reached. Try again in a moment.": "BNB Chain'e ulaşılamadı. Biraz sonra tekrar deneyin.", "Contract and safety": "Kontrat ve güvenlik", "Shield contract on BNB Chain": "BNB Chain'deki Shield kontratı", "Copy address": "Adresi kopyala", "Agent ID check": "Agent ID kontrolü", "Every write requires <code>balanceOf(sender) &gt; 0</code> on the Agent ID registry <span class=\"addr\">0x60B9…022F</span>.": "Her yazma işlemi, Agent ID kaydında <span class=\"addr\">0x60B9…022F</span> <code>balanceOf(sender) &gt; 0</code> şartını arar.", "Anti-griefing": "Kötüye kullanıma karşı koruma", "Reports run in 7-day periods and count for the period they are filed in and the next one, so a report lasts 7 to 14 days. In TriQuote, a flagged route that re-quotes as SAFE within your limits stays usable and shows a warning.": "Bildirimler 7 günlük dönemlerle işler; verildiği dönem ve sonraki dönem için geçerlidir, yani bir bildirim 7 ila 14 gün sürer. TriQuote'ta işaretli bir rota, limitleriniz içinde yeniden SAFE fiyatlanırsa kullanılabilir kalır ve bir uyarı gösterir.", "Owner permissions: none": "Sahip yetkileri: yok", "No owner, admin, upgrade or pause. No payable function, so it cannot hold BNB. No approvals, transfers, minting or fees.": "Sahip, yönetici, yükseltme veya duraklatma yok. Payable fonksiyon yok, bu yüzden BNB tutamaz. Onay, transfer, basım veya ücret yok.", "This site": "Bu site", "Reads public chain data only. No login, no QR or pairing codes, no sessions, and no keys or seed phrases are ever requested.": "Yalnızca herkese açık zincir verilerini okur. Giriş, QR veya eşleştirme kodu, oturum yoktur; anahtar veya kurtarma ifadesi asla istenmez.", "Open source": "Açık kaynak", "MIT licensed and verified on BscScan. <a href=\"https://github.com/0xR-1/TriQuote\">Read the code and tests</a>.": "MIT lisanslı ve BscScan'de doğrulanmış. <a href=\"https://github.com/0xR-1/TriQuote\">Kodu ve testleri okuyun</a>.", "<b>Risk warning.</b> Tokenized stocks are volatile and liquidity can be thin, especially outside US market hours. Quotes change quickly and a verdict can be out of date. TriQuote is a safety check, not investment advice, and does not promise any return. Check every transaction your agent previews before you approve it.": "<b>Risk uyarısı.</b> Tokenize hisseler oynaktır ve özellikle ABD piyasa saatleri dışında likidite düşük olabilir. Teklifler hızla değişir ve bir değerlendirme güncelliğini yitirebilir. TriQuote bir güvenlik kontrolüdür; yatırım tavsiyesi değildir ve herhangi bir getiri vaat etmez. Onaylamadan önce ajanınızın önizlediği her işlemi kontrol edin.", "TriQuote Shield is an independent open-source project built for the Agent ID Hackathon. It is not affiliated with or endorsed by Binance or BNB Chain.": "TriQuote Shield, Agent ID Hackathon için geliştirilmiş bağımsız, açık kaynaklı bir projedir. Binance veya BNB Chain ile bağlantılı değildir ve onlar tarafından desteklenmez."}, "hi": {"How it works": "यह कैसे काम करता है", "Join": "जुड़ें", "Today's scan": "आज का स्कैन", "Contract": "कॉन्ट्रैक्ट", "Dashboard": "डैशबोर्ड", "Your agent's quote said success. It was not the real price.": "आपके एजेंट के कोट ने सफलता दिखाई। पर वह असली कीमत नहीं थी।", "Your agent's quote said success. It was {x}× the real price.": "आपके एजेंट के कोट ने सफलता दिखाई। कीमत असली से {x}× थी।", "On BNB Chain one US stock trades as three tokens from three issuers: bStocks, Ondo and xStocks. TriQuote checks every route before your AI agent buys, and Shield lets Agent ID holders flag toxic routes on-chain, one vote per identity.": "BNB Chain पर एक ही US स्टॉक तीन जारीकर्ताओं के तीन टोकन के रूप में ट्रेड होता है: bStocks, Ondo और xStocks। TriQuote आपके AI एजेंट के खरीदने से पहले हर रूट की जाँच करता है, और Shield से Agent ID धारक ज़हरीले रूट को ऑन-चेन फ़्लैग कर सकते हैं, हर पहचान का एक वोट।", "Set up your shield": "अपना Shield सेट करें", "See today's scan": "आज का स्कैन देखें", "Not investment advice. Read the <a href=\"#risk\">risk warning</a>.": "यह निवेश सलाह नहीं है। <a href=\"#risk\">जोखिम चेतावनी</a> पढ़ें।", "Loading today's scan": "आज का स्कैन लोड हो रहा है", "Price per share on a log scale. 5 USDT quotes through a Binance Agentic Wallet.": "प्रति शेयर कीमत, लॉग स्केल पर। Binance Agentic Wallet से 5 USDT के कोट।", "Today's scan priced <b class=\"num\" id=\"s-stocks\">…</b> stocks across three issuers and kept <b class=\"num\" id=\"s-caught\">…</b> toxic or suspect routes out of routing.<span id=\"s-chain-wrap\"> On-chain so far: <span id=\"s-chain\">loading</span>.</span>": "आज के स्कैन ने तीन जारीकर्ताओं में <b class=\"num\" id=\"s-stocks\">…</b> स्टॉक की कीमत देखी और <b class=\"num\" id=\"s-caught\">…</b> ज़हरीले या संदिग्ध रूट को रूटिंग से बाहर रखा।<span id=\"s-chain-wrap\"> अब तक ऑन-चेन: <span id=\"s-chain\">लोड हो रहा है</span>।</span>", "{m} Agent ID holders joined, {c} route checks recorded and {r} toxic reports filed": "{m} Agent ID धारक जुड़े, {c} रूट जाँच दर्ज हुईं और {r} ज़हरीली रिपोर्ट दर्ज हुईं", "What Shield does": "Shield क्या करता है", "Every write needs an Agent ID. It is one per person and cannot be transferred, so a report is a real agent's vote, not a fresh wallet's.": "हर राइट के लिए Agent ID ज़रूरी है। यह हर व्यक्ति का एक होता है और ट्रांसफ़र नहीं हो सकता, इसलिए हर रिपोर्ट एक असली एजेंट का वोट है, किसी नए वॉलेट का नहीं।", "Publish your limits": "अपनी सीमाएँ प्रकाशित करें", "Your agent stores how far above the real US price it will ever pay. TriQuote enforces it before any route is used.": "आपका एजेंट दर्ज करता है कि वह असली US कीमत से अधिकतम कितना ज़्यादा देगा। TriQuote किसी भी रूट के इस्तेमाल से पहले इसे लागू करता है।", "Record the check": "जाँच दर्ज करें", "Each pre-trade route check becomes an on-chain receipt under your Agent ID, including the toxic routes it caught.": "ट्रेड से पहले की हर रूट जाँच आपके Agent ID के तहत एक ऑन-चेन रसीद बनती है, उन ज़हरीले रूट समेत जो उसने पकड़े।", "Flag toxic routes": "ज़हरीले रूट फ़्लैग करें", "Three reports from three Agent IDs flag a route for everyone. A report counts for the week it is filed and the week after, and a live SAFE check always wins over a flag.": "तीन Agent ID की तीन रिपोर्ट किसी रूट को सबके लिए फ़्लैग कर देती हैं। रिपोर्ट उसी हफ़्ते और अगले हफ़्ते तक गिनी जाती है, और लाइव SAFE जाँच हमेशा फ़्लैग पर भारी पड़ती है।", "Join in one transaction": "एक ट्रांज़ैक्शन में जुड़ें", "Claim your Agent ID": "अपना Agent ID लें", "Free, in the Binance App under Wallet, Agent ID.": "मुफ़्त, Binance App में Wallet, Agent ID के अंदर।", "Turn on Developer Mode": "Developer Mode चालू करें", "Approve one preview": "एक प्रीव्यू मंज़ूर करें", "Nothing is sent before you approve. 0 BNB moves and no approvals are requested.": "आपकी मंज़ूरी से पहले कुछ नहीं भेजा जाता। 0 BNB जाता है और कोई अप्रूवल नहीं माँगा जाता।", "Not sure where you stand? Check your Agentic Wallet address.": "पता नहीं आप किस स्थिति में हैं? अपना Agentic Wallet पता जाँचें।", "Check": "जाँचें", "With your AI agent": "अपने AI एजेंट से", "From the terminal": "टर्मिनल से", "Paste this into Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.": "इसे Binance AI Pro या Agentic Wallet स्किल वाले किसी भी एजेंट में पेस्ट करें। प्रॉम्प्ट में कॉन्ट्रैक्ट का पता शामिल है, क्योंकि Agentic Wallet सिर्फ़ आपके दिए कॉन्ट्रैक्ट पते पर ही लिखता है।", "With the <code>baw</code> CLI. Your address stays in this browser tab.": "<code>baw</code> CLI के साथ। आपका पता इसी ब्राउज़र टैब में रहता है।", "Your Agentic Wallet BSC address, from <code>baw wallet address --json</code>": "आपका Agentic Wallet BSC पता, <code>baw wallet address --json</code> से", "Preview your shield (max 1% over the US price)": "अपने Shield का प्रीव्यू देखें (US कीमत से अधिकतम 1% ऊपर)", "Execute with the requestId from the preview": "प्रीव्यू से मिले requestId के साथ execute करें", "Optional: report a toxic route from today's scan": "वैकल्पिक: आज के स्कैन से कोई ज़हरीला रूट रिपोर्ट करें", "Choose a route above.": "ऊपर से एक रूट चुनें।", "No toxic routes in today's scan.": "आज के स्कैन में कोई ज़हरीला रूट नहीं।", "Copy": "कॉपी करें", "Copied": "कॉपी हो गया", "✓ Copied": "✓ कॉपी हो गया", "Every issuer for each stock, graded against the US price, the on-chain oracle and the other issuers. Agents read the same data, with ready calldata, from <a href=\"verdicts.json\">verdicts.json</a>. The full engine view is on the <a href=\"dashboard/\">dashboard</a>.": "हर स्टॉक के हर जारीकर्ता को US कीमत, ऑन-चेन ओरेकल और बाकी जारीकर्ताओं के मुकाबले ग्रेड किया जाता है। एजेंट वही डेटा, तैयार calldata के साथ, <a href=\"verdicts.json\">verdicts.json</a> से पढ़ते हैं। इंजन का पूरा व्यू <a href=\"dashboard/\">डैशबोर्ड</a> पर है।", "<i class=\"route TOXIC\">toxic</i> priced far above the US price, also flagged by the oracle or the other issuers": "<i class=\"route TOXIC\">ज़हरीला</i> US कीमत से बहुत ऊपर, ओरेकल या बाकी जारीकर्ताओं ने भी फ़्लैग किया", "<i class=\"route SUSPECT\">suspect</i> priced far below the US price": "<i class=\"route SUSPECT\">संदिग्ध</i> US कीमत से बहुत नीचे", "<i class=\"route CAUTION\">caution</i> close to the US price but off the on-chain oracle": "<i class=\"route CAUTION\">सावधान</i> US कीमत के पास, पर ऑन-चेन ओरेकल से अलग", "<i class=\"route SAFE\">safe</i> within your limits on every check": "<i class=\"route SAFE\">सुरक्षित</i> हर जाँच में आपकी सीमा के भीतर", "toxic": "ज़हरीला", "suspect": "संदिग्ध", "caution": "सावधान", "safe": "सुरक्षित", "Flagged": "फ़्लैग किए गए", "Toxic or suspect": "ज़हरीले या संदिग्ध", "Caution": "सावधान", "All safe": "पूरी तरह सुरक्षित", "Find a stock, e.g. NVDA": "स्टॉक खोजें, जैसे NVDA", "Stock": "स्टॉक", "Routes": "रूट", "Best safe route": "सबसे अच्छा सुरक्षित रूट", "On-chain reports": "ऑन-चेन रिपोर्ट", "Copy a prompt for your agent": "अपने एजेंट के लिए प्रॉम्प्ट कॉपी करें", "Loading today's scan…": "आज का स्कैन लोड हो रहा है…", "Today's scan could not be loaded. Refresh the page to try again.": "आज का स्कैन लोड नहीं हो सका। दोबारा कोशिश करने के लिए पेज रीफ़्रेश करें।", "None yet": "अभी कोई नहीं", "No safe route": "कोई सुरक्षित रूट नहीं", "Why": "क्यों", "(flagged)": "(फ़्लैग)", "Check {t}": "{t} जाँचें", "Report {s}": "{s} रिपोर्ट करें", "Show {n} more flagged stocks": "{n} और फ़्लैग किए गए स्टॉक दिखाएँ", "Show {n} stocks where every route is safe": "{n} स्टॉक दिखाएँ जिनके सभी रूट सुरक्षित हैं", "Scanned {stamp} with 5 USDT quotes.": "{stamp} पर 5 USDT के कोट के साथ स्कैन किया गया।", "This scan is more than 24 hours old, so prices may have changed.": "यह स्कैन 24 घंटे से पुराना है, कीमतें बदल चुकी हो सकती हैं।", "The {sym} route in today's scan, {time}.": "आज के स्कैन में {sym} रूट, {time}।", "See it in the table": "टेबल में देखें", "{ticker}: {n} tokens, one stock": "{ticker}: {n} टोकन, एक स्टॉक", "{names} {price}, {x}× the US price": "{names} {price}, US कीमत का {x}×", "{names} {grade}, within {p}%": "{names} {grade}, {p}% के भीतर", "US price {price}": "US कीमत {price}", "{n} more stocks": "{n} और स्टॉक", "Enter a full address: 0x followed by 40 characters.": "पूरा पता डालें: 0x के बाद 40 अक्षर।", "Checking BNB Chain…": "BNB Chain जाँची जा रही है…", "✓ This address holds an Agent ID and has already joined Shield.": "✓ इस पते पर Agent ID है और यह Shield से पहले ही जुड़ चुका है।", "✓ This address holds an Agent ID. It has not joined Shield yet: copy the prompt below.": "✓ इस पते पर Agent ID है। यह अभी Shield से नहीं जुड़ा: नीचे दिया प्रॉम्प्ट कॉपी करें।", "No Agent ID on this address yet. Claim it in the Binance App first (step 1), then check again.": "इस पते पर अभी Agent ID नहीं है। पहले Binance App में लें (स्टेप 1), फिर दोबारा जाँचें।", "BNB Chain could not be reached. Try again in a moment.": "BNB Chain तक नहीं पहुँच सके। थोड़ी देर में फिर कोशिश करें।", "Contract and safety": "कॉन्ट्रैक्ट और सुरक्षा", "Shield contract on BNB Chain": "BNB Chain पर Shield कॉन्ट्रैक्ट", "Copy address": "पता कॉपी करें", "Agent ID check": "Agent ID जाँच", "Every write requires <code>balanceOf(sender) &gt; 0</code> on the Agent ID registry <span class=\"addr\">0x60B9…022F</span>.": "हर राइट के लिए Agent ID रजिस्ट्री <span class=\"addr\">0x60B9…022F</span> पर <code>balanceOf(sender) &gt; 0</code> होना ज़रूरी है।", "Anti-griefing": "दुरुपयोग से बचाव", "Reports run in 7-day periods and count for the period they are filed in and the next one, so a report lasts 7 to 14 days. In TriQuote, a flagged route that re-quotes as SAFE within your limits stays usable and shows a warning.": "रिपोर्ट 7 दिन की अवधियों में चलती हैं और जिस अवधि में दर्ज हुईं उसमें और अगली अवधि में गिनी जाती हैं, यानी एक रिपोर्ट 7 से 14 दिन तक रहती है। TriQuote में, फ़्लैग किया गया रूट अगर आपकी सीमा के भीतर फिर से SAFE कोट हो, तो इस्तेमाल हो सकता है और चेतावनी दिखाता है।", "Owner permissions: none": "मालिक के अधिकार: कोई नहीं", "No owner, admin, upgrade or pause. No payable function, so it cannot hold BNB. No approvals, transfers, minting or fees.": "कोई मालिक, एडमिन, अपग्रेड या पॉज़ नहीं। कोई payable फ़ंक्शन नहीं, इसलिए यह BNB नहीं रख सकता। कोई अप्रूवल, ट्रांसफ़र, मिंटिंग या फ़ीस नहीं।", "This site": "यह साइट", "Reads public chain data only. No login, no QR or pairing codes, no sessions, and no keys or seed phrases are ever requested.": "सिर्फ़ सार्वजनिक चेन डेटा पढ़ती है। कोई लॉगिन नहीं, कोई QR या पेयरिंग कोड नहीं, कोई सेशन नहीं, और कभी भी कोई की या सीड फ़्रेज़ नहीं माँगी जाती।", "Open source": "ओपन सोर्स", "MIT licensed and verified on BscScan. <a href=\"https://github.com/0xR-1/TriQuote\">Read the code and tests</a>.": "MIT लाइसेंस वाला और BscScan पर वेरिफ़ाइड। <a href=\"https://github.com/0xR-1/TriQuote\">कोड और टेस्ट पढ़ें</a>।", "<b>Risk warning.</b> Tokenized stocks are volatile and liquidity can be thin, especially outside US market hours. Quotes change quickly and a verdict can be out of date. TriQuote is a safety check, not investment advice, and does not promise any return. Check every transaction your agent previews before you approve it.": "<b>जोखिम चेतावनी।</b> टोकनाइज़्ड स्टॉक अस्थिर होते हैं और लिक्विडिटी कम हो सकती है, ख़ासकर US मार्केट के समय के बाहर। कोट तेज़ी से बदलते हैं और कोई फ़ैसला पुराना हो सकता है। TriQuote एक सुरक्षा जाँच है, निवेश सलाह नहीं, और किसी रिटर्न का वादा नहीं करता। मंज़ूरी देने से पहले अपने एजेंट के हर प्रीव्यू ट्रांज़ैक्शन की जाँच करें।", "TriQuote Shield is an independent open-source project built for the Agent ID Hackathon. It is not affiliated with or endorsed by Binance or BNB Chain.": "TriQuote Shield, Agent ID Hackathon के लिए बनाया गया एक स्वतंत्र ओपन-सोर्स प्रोजेक्ट है। यह Binance या BNB Chain से जुड़ा नहीं है और न ही उनके द्वारा समर्थित है।"}};
+const LANGS = ['en', 'zh', 'tr', 'hi'];
+let LANG = 'en';
+try { const saved = localStorage.getItem('tq-lang'); if (LANGS.includes(saved)) LANG = saved; } catch {}
+const T = (en, vars = {}) => {
+  const tpl = (LANG !== 'en' && I18N[LANG][en]) || en;
+  return tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+};
+function applyLanguage() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : LANG;
+  $('lang').value = LANG;
+  if (LANG === 'en') return;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { const v = I18N[LANG][el.innerHTML.trim()]; if (v) el.innerHTML = v; });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const v = I18N[LANG][el.placeholder]; if (v) el.placeholder = v; });
+}
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (v) => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const mult = (bps) => (bps / 10000 + 1);
@@ -335,11 +370,11 @@ const gap = (r) => (r.premiumBps >= 10000 && r.grade !== 'SAFE' ? mult(r.premium
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1400); }
 function copied(btn) {
   if (btn.dataset.label === undefined) btn.dataset.label = btn.textContent;
-  btn.textContent = '✓ Copied';
+  btn.textContent = T('✓ Copied');
   clearTimeout(btn._t);
   btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1400);
 }
-async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { prompt('Copy this:', text); } }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast(T('Copied')); } catch { prompt('Copy this:', text); } }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-copy]');
   if (b) { copy($(b.dataset.copy).textContent); copied(b); }
@@ -363,7 +398,10 @@ async function loadStats() {
   try {
     const [m, c, r] = await Promise.all([call(SEL.memberCount), call(SEL.totalChecks), call(SEL.totalReports)]);
     const n = (v, one, many) => `<b class="num">${v}</b> ${v === 1n ? one : many}`;
-    $('s-chain').innerHTML = `${n(m, 'Agent ID holder joined', 'Agent ID holders joined')}, ${n(c, 'route check', 'route checks')} recorded and ${n(r, 'toxic report', 'toxic reports')} filed`;
+    const b = (v) => `<b class="num">${v}</b>`;
+    $('s-chain').innerHTML = LANG === 'en'
+      ? `${n(m, 'Agent ID holder joined', 'Agent ID holders joined')}, ${n(c, 'route check', 'route checks')} recorded and ${n(r, 'toxic report', 'toxic reports')} filed`
+      : T('{m} Agent ID holders joined, {c} route checks recorded and {r} toxic reports filed', { m: b(m), c: b(c), r: b(r) });
     return true;
   } catch { $('s-chain-wrap').hidden = true; return false; }
 }
@@ -383,23 +421,23 @@ function drawLadder(t) {
     const g = groups.find((x) => Math.abs(Math.log10(x.price / r.price)) < 0.03 && x.grade === r.grade);
     if (g) g.items.push(r); else groups.push({ price: r.price, grade: r.grade, items: [r] });
   }
-  let out = ticks.map((v) => `<line x1="${axisX}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#2b3139"/><text x="${axisX - 10}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#848e9c">$${v >= 1000 ? (v / 1000) + 'k' : v}</text>`).join('');
-  out += `<line x1="${axisX}" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" stroke="#eaecef" stroke-width="2" stroke-dasharray="6 5"/>`;
-  out += `<text x="${W}" y="${y(ref) + 20}" text-anchor="end" font-size="13" font-weight="600" fill="#eaecef">US price ${money(ref)}</text>`;
+  let out = ticks.map((v) => `<line x1="${axisX}" x2="${W}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${axisX - 10}" y="${y(v) + 4}" text-anchor="end" font-size="12" style="fill:var(--muted)">$${v >= 1000 ? (v / 1000) + 'k' : v}</text>`).join('');
+  out += `<line x1="${axisX}" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  out += `<text x="${W}" y="${y(ref) + 20}" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--ink)">${esc(T('US price {price}', { price: money(ref) }))}</text>`;
   for (const g of groups) {
-    const yy = y(g.price), c = COLORS[g.grade] || '#848e9c';
+    const yy = y(g.price), c = COLORS[g.grade] || 'var(--muted)';
     const names = g.items.map((r) => r.symbol).join(' and ');
     const bad = g.grade === 'TOXIC' || g.grade === 'SUSPECT';
     const len = Math.max(0, y(ref) - yy - 9);
-    if (bad) out += `<line class="rise" style="--len:${len}px;stroke-dasharray:${len}px" x1="${dotX}" x2="${dotX}" y1="${y(ref)}" y2="${yy + 9}" stroke="${c}" stroke-width="3"/>`;
-    out += `<circle class="${bad ? 'pop' : ''}" cx="${dotX}" cy="${yy}" r="${bad ? 9 : 7}" fill="${c}"/>`;
-    const label = bad ? `${names} ${money(g.price)}, ${mult(g.items[0].premiumBps).toFixed(1)}× the US price` : `${names} ${g.grade === 'SAFE' ? 'safe' : g.grade.toLowerCase()}, within ${Math.max(...g.items.map((r) => Math.abs(r.premiumBps))) / 100}%`;
+    if (bad) out += `<line class="rise" style="--len:${len}px;stroke-dasharray:${len}px;stroke:${c}" x1="${dotX}" x2="${dotX}" y1="${y(ref)}" y2="${yy + 9}" stroke-width="3"/>`;
+    out += `<circle class="${bad ? 'pop' : ''}" cx="${dotX}" cy="${yy}" r="${bad ? 9 : 7}" style="fill:${c}"/>`;
+    const label = bad ? T('{names} {price}, {x}× the US price', { names, price: money(g.price), x: mult(g.items[0].premiumBps).toFixed(1) }) : T('{names} {grade}, within {p}%', { names, grade: T(g.grade.toLowerCase()), p: Math.max(...g.items.map((r) => Math.abs(r.premiumBps))) / 100 });
     const ly = bad ? yy + 5 : yy - 12;
-    out += `<text class="${bad ? 'pop' : ''}" x="${dotX + 20}" y="${ly}" font-size="${bad ? 17 : 14}" font-weight="${bad ? 700 : 600}" fill="${c}">${esc(label)}</text>`;
+    out += `<text class="${bad ? 'pop' : ''}" x="${dotX + 20}" y="${ly}" font-size="${bad ? 17 : 14}" font-weight="${bad ? 700 : 600}" style="fill:${c}">${esc(label)}</text>`;
   }
   svg.innerHTML = out;
   const words = ['no', 'one', 'two', 'three', 'four'];
-  $('ladder-title').textContent = `${t.ticker}: ${words[t.routes.length] || t.routes.length} tokens, one stock`;
+  $('ladder-title').textContent = T('{ticker}: {n} tokens, one stock', { ticker: t.ticker, n: LANG === 'en' ? (words[t.routes.length] || t.routes.length) : t.routes.length });
 }
 
 let VERDICTS = null, PICKED = null;
@@ -409,13 +447,13 @@ function renderTerminal() {
   const raw = $('from').value.trim();
   const from = isAddr(raw) ? raw : '<YOUR_AGENTIC_WALLET>';
   $('c-set').textContent = preview(from, VERDICTS.setShieldPresets.standard.inputData);
-  $('c-report').textContent = PICKED ? preview(from, PICKED.inputData) : 'Choose a route above.';
+  $('c-report').textContent = PICKED ? preview(from, PICKED.inputData) : T('Choose a route above.');
 }
 function setupTerminal(v) {
   const items = v.tickers.flatMap((t) => reportable(t).map((r) => ({ ...r, ticker: t.ticker }))).sort((a, b) => b.premiumBps - a.premiumBps);
   $('c-reports').innerHTML = items.length
     ? items.map((r, i) => `<button type="button" data-pick="${i}" aria-pressed="false">${esc(r.symbol)} ${mult(r.premiumBps).toFixed(1)}×</button>`).join('')
-    : '<span class="why">No toxic routes in today\'s scan.</span>';
+    : `<span class="why">${T("No toxic routes in today's scan.")}</span>`;
   $('c-reports').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-pick]');
     if (!b) return;
@@ -433,7 +471,7 @@ function setupLadder(v) {
   const order = [...v.tickers].sort((a, b) => (confirmed(b) - confirmed(a)) || (worst(b) - worst(a)));
   const shown = order.slice(0, 10), rest = order.slice(10).sort((a, b) => a.ticker.localeCompare(b.ticker));
   $('tickers').innerHTML = shown.map((t, i) => `<button type="button" data-t="${esc(t.ticker)}" aria-pressed="${i === 0}">${esc(t.ticker)}</button>`).join('') +
-    (rest.length ? `<select id="more-tickers" aria-label="More stocks"><option value="">${rest.length} more stocks</option>${rest.map((t) => `<option value="${esc(t.ticker)}">${esc(t.ticker)}</option>`).join('')}</select>` : '');
+    (rest.length ? `<select id="more-tickers" aria-label="More stocks"><option value="">${esc(T('{n} more stocks', { n: rest.length }))}</option>${rest.map((t) => `<option value="${esc(t.ticker)}">${esc(t.ticker)}</option>`).join('')}</select>` : '');
   const pick = (ticker) => drawLadder(v.tickers.find((t) => t.ticker === ticker));
   $('tickers').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-t]');
@@ -452,8 +490,8 @@ function setupLadder(v) {
   drawLadder(order[0]);
   const top = order[0].routes.reduce((a, r) => (r.premiumBps > a.premiumBps ? r : a));
   if (confirmed(order[0]) && top.premiumBps > 2000) {
-    document.querySelector('h1').textContent = `Your agent's quote said success. It was ${mult(top.premiumBps).toFixed(1)}× the real price.`;
-    $('proof').innerHTML = `The ${esc(top.symbol)} route in today's scan, ${esc($('ladder-time').textContent)}. <a href="#scan" data-goto="${esc(order[0].ticker)}">See it in the table</a>.`;
+    document.querySelector('h1').textContent = T("Your agent's quote said success. It was {x}× the real price.", { x: mult(top.premiumBps).toFixed(1) });
+    $('proof').innerHTML = `${esc(T("The {sym} route in today's scan, {time}.", { sym: top.symbol, time: $('ladder-time').textContent }))} <a href="#scan" data-goto="${esc(order[0].ticker)}">${esc(T('See it in the table'))}</a>${LANG === 'zh' ? '。' : LANG === 'hi' ? '।' : '.'}`;
   }
 }
 
@@ -465,7 +503,7 @@ function agentPrompt(kind, t, item) {
 
 async function loadVerdicts(live) {
   let v;
-  try { v = await (await fetch('verdicts.json', { cache: 'no-store' })).json(); } catch { $('rows').innerHTML = '<tr><td colspan="5">Today\'s scan could not be loaded. Refresh the page to try again.</td></tr>'; return; }
+  try { v = await (await fetch('verdicts.json', { cache: 'no-store' })).json(); } catch { $('rows').innerHTML = `<tr><td colspan="5">${T("Today's scan could not be loaded. Refresh the page to try again.")}</td></tr>`; return; }
   if (v.shield) SHIELD = v.shield;
   VERDICTS = v;
   $('addr').innerHTML = `<a href="https://bscscan.com/address/${SHIELD}#code">${SHIELD}</a>`;
@@ -491,13 +529,13 @@ async function loadVerdicts(live) {
   const ticks = [...v.tickers].sort((a, b) => (tier(a) - tier(b)) || (worstBps(b) - worstBps(a)) || a.ticker.localeCompare(b.ticker));
   const flaggedRow = (t) => t.routes.some((r) => r.grade !== 'SAFE');
   const rowHtml = (t) => {
-    const routes = t.routes.map((r) => `<span class="route ${esc(r.grade)}">${r.grade === 'SAFE' ? '✓' : '✕'} ${esc(r.symbol)} ${gap(r)}${r.grade === 'SAFE' ? '' : ' ' + r.grade.toLowerCase()}</span>`).join('') +
-      `<details class="more-why"><summary>Why</summary>${t.routes.filter((r) => r.grade !== 'SAFE').map((r) => `<div class="why">${esc(r.symbol)}: ${esc((r.explain && r.explain.length ? r.explain : r.reasons).join('; ').replace(/(\d)x\b/g, '$1×'))}</div>`).join('')}</details>`;
-    const best = t.best ? `<span class="nowrap">${esc(t.best.symbol)} <span class="why">${esc(t.best.issuer)}</span></span>` : '<span class="why">No safe route</span>';
-    const reported = t.routes.filter((r) => (counts[r.token.toLowerCase()] ?? 0) > 0).map((r) => `${esc(r.symbol)}: ${counts[r.token.toLowerCase()]}${counts[r.token.toLowerCase()] >= 3 ? ' (flagged)' : ''}`).join('<br>') || '<span class="why">None yet</span>';
-    const asks = [`<button class="ask" data-prompt="${esc(agentPrompt('check', t))}">Check ${esc(t.ticker)}</button>`]
-      .concat(reportable(t).map((item) => `<button class="ask" data-prompt="${esc(agentPrompt('report', t, item))}">Report ${esc(item.symbol)}</button>`)).join('');
-    return `<tr${cls(t)} data-t="${esc(t.ticker)}" data-tier="${tier(t)}"><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td data-l="Best safe route">${best}</td><td class="num${reported.includes('None yet') ? ' none' : ''}" data-l="On-chain reports">${reported}</td><td class="asks">${asks}</td></tr>`;
+    const routes = t.routes.map((r) => `<span class="route ${esc(r.grade)}">${r.grade === 'SAFE' ? '✓' : '✕'} ${esc(r.symbol)} ${gap(r)}${r.grade === 'SAFE' ? '' : ' ' + T(r.grade.toLowerCase())}</span>`).join('') +
+      `<details class="more-why"><summary>${T('Why')}</summary>${t.routes.filter((r) => r.grade !== 'SAFE').map((r) => `<div class="why">${esc(r.symbol)}: ${esc((r.explain && r.explain.length ? r.explain : r.reasons).join('; ').replace(/(\d)x\b/g, '$1×'))}</div>`).join('')}</details>`;
+    const best = t.best ? `<span class="nowrap">${esc(t.best.symbol)} <span class="why">${esc(t.best.issuer)}</span></span>` : `<span class="why">${T('No safe route')}</span>`;
+    const reported = t.routes.filter((r) => (counts[r.token.toLowerCase()] ?? 0) > 0).map((r) => `${esc(r.symbol)}: ${counts[r.token.toLowerCase()]}${counts[r.token.toLowerCase()] >= 3 ? ' ' + T('(flagged)') : ''}`).join('<br>') || '<span class="why none-yet">' + T('None yet') + '</span>';
+    const asks = [`<button class="ask" data-prompt="${esc(agentPrompt('check', t))}">${esc(T('Check {t}', { t: t.ticker }))}</button>`]
+      .concat(reportable(t).map((item) => `<button class="ask" data-prompt="${esc(agentPrompt('report', t, item))}">${esc(T('Report {s}', { s: item.symbol }))}</button>`)).join('');
+    return `<tr${cls(t)} data-t="${esc(t.ticker)}" data-tier="${tier(t)}"><td><b>${esc(t.ticker)}</b></td><td>${routes}</td><td data-l="${esc(T('Best safe route'))}">${best}</td><td class="num${reported.includes('none-yet') ? ' none' : ''}" data-l="${esc(T('On-chain reports'))}">${reported}</td><td class="asks">${asks}</td></tr>`;
   };
   const FIRST = 8;
   const flaggedList = ticks.filter(flaggedRow);
@@ -507,14 +545,14 @@ async function loadVerdicts(live) {
   const flagBtn = $('show-flagged');
   if (extra.size) {
     flagBtn.hidden = false;
-    flagBtn.textContent = `Show ${extra.size} more flagged stocks`;
+    flagBtn.textContent = T('Show {n} more flagged stocks', { n: extra.size });
     flagBtn.onclick = () => { document.querySelectorAll('tr.extra').forEach((r) => { r.hidden = false; r.classList.remove('extra'); }); flagBtn.hidden = true; };
   }
   const calm = ticks.filter((t) => !flaggedRow(t)).length;
   const moreBtn = $('show-calm');
   if (calm) {
     moreBtn.hidden = false;
-    moreBtn.textContent = `Show ${calm} stocks where every route is safe`;
+    moreBtn.textContent = T('Show {n} stocks where every route is safe', { n: calm });
     moreBtn.onclick = () => { document.querySelectorAll('tr.calm').forEach((r) => { r.hidden = false; r.classList.remove('calm'); }); moreBtn.hidden = true; };
   }
   let FILTER = 'flagged';
@@ -553,23 +591,41 @@ async function loadVerdicts(live) {
     r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     setTimeout(() => r.classList.remove('hit'), 2400);
   });
-  $('scanned').innerHTML = `Scanned ${esc(stamp)} with 5 USDT quotes.` + (age > 24 ? ' <span class="stale">This scan is more than 24 hours old, so prices may have changed.</span>' : '');
+  $('scanned').innerHTML = esc(T('Scanned {stamp} with 5 USDT quotes.', { stamp })) + (age > 24 ? ` <span class="stale">${esc(T('This scan is more than 24 hours old, so prices may have changed.'))}</span>` : '');
 }
 
 $('checker').addEventListener('submit', async (e) => {
   e.preventDefault();
   const out = $('who-out'), a = $('who').value.trim();
   out.className = 'checker-out';
-  if (!isAddr(a)) { out.classList.add('no'); out.textContent = 'Enter a full address: 0x followed by 40 characters.'; return; }
-  out.textContent = 'Checking BNB Chain…';
+  if (!isAddr(a)) { out.classList.add('no'); out.textContent = T('Enter a full address: 0x followed by 40 characters.'); return; }
+  out.textContent = T('Checking BNB Chain…');
   try {
     const [ids, member] = await Promise.all([call('0x70a08231' + pad(a), AGENT_ID), call('0xa230c524' + pad(a))]);
-    if (member > 0n) { out.classList.add('ok'); out.textContent = '✓ This address holds an Agent ID and has already joined Shield.'; }
-    else if (ids > 0n) { out.classList.add('mid'); out.textContent = '✓ This address holds an Agent ID. It has not joined Shield yet: copy the prompt below.'; }
-    else { out.classList.add('no'); out.textContent = 'No Agent ID on this address yet. Claim it in the Binance App first (step 1), then check again.'; }
-  } catch { out.classList.add('no'); out.textContent = 'BNB Chain could not be reached. Try again in a moment.'; }
+    if (member > 0n) { out.classList.add('ok'); out.textContent = T('✓ This address holds an Agent ID and has already joined Shield.'); }
+    else if (ids > 0n) { out.classList.add('mid'); out.textContent = T('✓ This address holds an Agent ID. It has not joined Shield yet: copy the prompt below.'); }
+    else { out.classList.add('no'); out.textContent = T('No Agent ID on this address yet. Claim it in the Binance App first (step 1), then check again.'); }
+  } catch { out.classList.add('no'); out.textContent = T('BNB Chain could not be reached. Try again in a moment.'); }
 });
 
+function syncThemeButton() {
+  const light = document.documentElement.dataset.theme === 'light';
+  $('theme').setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+  document.querySelector('meta[name="theme-color"]').content = light ? '#f5f6f8' : '#0b0e11';
+}
+$('theme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('tq-theme', next); } catch {}
+  syncThemeButton();
+});
+syncThemeButton();
+$('lang').addEventListener('change', (e) => {
+  try { localStorage.setItem('tq-lang', e.target.value); } catch {}
+  location.reload();
+});
+
+applyLanguage();
 (async () => { const live = await loadStats(); await loadVerdicts(live); })();
 </script>
 </body>
