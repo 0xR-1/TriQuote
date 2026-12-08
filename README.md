@@ -4,7 +4,17 @@
 
 TriQuote is a best-execution router and toxic-quote shield for tokenized US stocks on BNB Smart Chain. For any ticker it quotes every issuer that lists it — **bStocks**, **Ondo** and **xStocks** — through **Binance Agentic Wallet**, normalizes each quote by the token's live share multiplier, checks it against an independent reference price, blocks toxic fills, and routes the order to the cheapest safe issuer.
 
-> **Agent ID Hackathon entry (Binance Wallet × BNB Chain): [TriQuote Shield](#triquote-shield-agent-id).** TriQuote was first built for BNB Hack: Tokenized Stocks Edition (Oct 2026). Shield, the on-chain Agent ID layer below, is new for the Agent ID Hackathon.
+## At a glance
+
+> **Agent ID Hackathon entry (Binance Wallet × BNB Chain).** TriQuote was first built for BNB Hack: Tokenized Stocks Edition (Oct 2026, release [`v0.1.0`](https://github.com/0xR-1/TriQuote/releases)). **TriQuote Shield**, the on-chain Agent ID layer, is new for the Agent ID Hackathon.
+
+| | |
+|---|---|
+| **Problem** | On 8 Dec 2026 all ten xStocks routes TriQuote scanned on BNB Chain were quoted 4.8× to 28× the US price, while Ondo and bStocks routes for the same stocks were within 1.9%. The quotes still come back as `success`. |
+| **What Shield does** | Agent ID holders publish trading limits, record pre-trade route checks and report toxic routes on-chain. One Agent ID = one report per route, so fresh wallets cannot fake consensus. |
+| **Live** | Site: <https://0xr-1.github.io/TriQuote/> · Hosted dashboard: <https://0xr-1.github.io/TriQuote/dashboard/> · Contract: [`0x1486…191B`](https://bscscan.com/address/0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B#code) (verified) |
+| **Join** | Tell an Agentic Wallet agent: *Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet*, or copy the `baw` commands from the site. 0 BNB moved, no approvals. |
+| **Safety** | No owner, no payable function, no approvals, no transfers. Every write is a preview the user approves. |
 
 ## TriQuote Shield (Agent ID)
 
@@ -41,7 +51,8 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 **Tests.** `cd shield && npm install && npm test`: 13 tests compile the contract and run it on a local chain with a stand-in Agent ID registry, including report expiry, the real 10 Oct 2026 SPY quotes and a check that the CLI's dependency-free calldata matches the ABI encoder.
 
 
-**Known limitations.**
+### Known limitations (Shield and grading)
+
 - Route grades come from fixed thresholds (300 bps vs the reference and the oracle, 500 bps vs the issuer median) tuned on US off-hours data. They are not yet adjusted for market hours or per-stock volatility.
 - When the on-chain oracle itself is wrong, a healthy route can be held as `CAUTION`. TriQuote does not yet weight its price sources or detect which one is the outlier.
 - Verdicts are priced at the scan's order size (5 USDT by default). The best issuer at 5 USDT is not always the best at 100 USDT.
@@ -54,7 +65,8 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 - The Shield contract has not had an external security audit. It holds no funds, has no owner and makes no external calls other than the Agent ID `balanceOf` read.
 - The ERC-8183 seller agent (Agent #2586, `triquoteagent/`) from the earlier hackathon still runs on testnet and localhost only.
 
-**Roadmap.**
+### Roadmap
+
 1. Size-aware routing: quote each issuer at 5, 50 and 100 USDT and pick the route for the real order size.
 2. Reputation-weighted reports: weight each Agent ID's report by its history of checks that matched later live quotes.
 3. Oracle outlier detection: when `ORACLE_DEVIATION` fires, compare the oracle with the other sources to find which one is off, instead of holding the route.
@@ -62,6 +74,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 5. A sell route, and a daily circuit breaker on real execution.
 6. Issuer contract risk checks (pause, blacklist, owner, upgradeability) per token.
 7. A hosted read-only verdict service so any agent can query TriQuote without running the CLI.
+8. A public endpoint for the Agent Studio seller agent (Agent #2586) instead of testnet and localhost.
 
 ---
 
@@ -81,7 +94,9 @@ On BSC the same stock exists as several different tokens. NVIDIA alone is `NVDAB
 2. **Tokens are not 1 share.** Each token carries a *share multiplier* (cumulative dividend reinvestment, splits). Comparing raw token amounts picks the wrong issuer.
 3. **Some quotes are toxic.** Off-hours liquidity is thin, and a quote can come back `success: true` at a price that would wipe out most of the order.
 
-## What we observed (live, Saturday 10 Oct 2026, US market off-hours)
+## What we observed in October (live, Saturday 10 Oct 2026, US market off-hours)
+
+These findings come from the first hackathon. The latest scan is in [At a glance](#at-a-glance) and on the [hosted dashboard](https://0xr-1.github.io/TriQuote/dashboard/).
 
 All numbers below were produced by TriQuote against BSC mainnet, for a 5 USDT order unless a row says otherwise.
 
@@ -125,6 +140,9 @@ All numbers below were produced by TriQuote against BSC mainnet, for a 5 USDT or
 | **Tokenized securities dynamic data** | `.../rwa/dynamic/ai` — live share multiplier, oracle token price, US stock price and market status per token |
 | **BNB Agent Studio (`bag` CLI)** | Seller agent scaffold, ERC-8004 identity registration, ERC-8183 signed quotes and escrowed delivery, A2A + MCP faces |
 | **OpenClaw** | `triquote` skill in the same `SKILL.md` format as Binance Skills Hub, gated on the `triquote` and `baw` binaries |
+| **Agent ID registry** | `balanceOf` on the SPACE ID Agent ID contract `0x60B9…022F` gates every Shield write |
+| **Agentic Wallet `contract-call`** | `preview` then `execute` (Developer Mode) for every Shield write, from the CLI, the site's terminal commands and `docs/skill.md` |
+| **Deterministic deployer** | Shield deployed with CREATE2 from the project's Agentic Wallet, so no private key was exported |
 
 ## Architecture
 
@@ -164,6 +182,13 @@ flowchart TD
     B --> SRV[server.js<br/>dashboard API]
     SRV --> UI[public/index.html<br/>live dashboard]
     CLI -->|confirmed buy| SW[baw market-order swap<br/>max 5 USDT]
+    CLI --> SH[shield.js<br/>limits · flags · calldata]
+    SH -->|contract-call preview / execute| SC[(TriQuoteShield<br/>BNB Chain)]
+    AID[(Agent ID registry)] -->|balanceOf gate| SC
+    SC -->|shield + flags| B
+    SH --> VJ[docs/verdicts.json<br/>+ skill.md]
+    VJ --> AG([Any Agentic Wallet agent])
+    AG -->|contract-call| SC
     SW --> PL{Poll order}
     PL -->|FINISHED| OK([Done · BscScan tx<br/>fill measured from balance])
     PL -->|FAILED| KO([Reported as failed])
@@ -175,7 +200,9 @@ flowchart TD
     class X toxic
     class SU,C suspect
     class B,OK best
+    classDef shield fill:#3346f0,stroke:#3346f0,color:#fff
     class Q,SW wallet
+    class SC,SH shield
 ```
 
 | File | Responsibility |
@@ -190,6 +217,10 @@ flowchart TD
 | `test/router.test.js` | `node --test` suite built on the live 10 Oct 2026 SPY quotes |
 | `public/index.html` | Dashboard UI (no external dependencies) |
 | `skills/triquote/SKILL.md` | OpenClaw skill: when to call TriQuote, routing rules, confirmed execution |
+| `shield/contracts/TriQuoteShield.sol` | Agent ID-gated on-chain shield: limits, check receipts, expiring toxic reports |
+| `src/shield.js` | Dependency-free calldata, Shield reads over public RPC, verdict publishing |
+| `src/export-dashboard.js` | Turns a recorded scan into the static dashboard on GitHub Pages |
+| `docs/` | Shield site, agent `skill.md`, `verdicts.json` and the hosted dashboard |
 
 ## TriQuote as an OpenClaw skill
 
@@ -306,7 +337,11 @@ curl -s http://localhost:9000/ -H 'Content-Type: application/json' -d '{"jsonrpc
 
 ## Run it
 
-### Fastest: replay a recorded live scan (no wallet needed)
+### Fastest: open the hosted dashboard
+
+<https://0xr-1.github.io/TriQuote/dashboard/> replays the latest recorded mainnet scan in the browser, with no install and no wallet.
+
+### Replay locally (no wallet needed)
 
 ```bash
 git clone https://github.com/0xR-1/TriQuote.git
@@ -400,11 +435,11 @@ Open <http://localhost:4173>. A live scan of 10 tickers takes roughly 15–30 se
 - A swap is reported as successful **only** after `baw market-order list` shows `FINISHED`; an `orderId` alone is treated as "submitted".
 - No API keys, private keys or wallet secrets are read or stored by TriQuote. Wallet authentication is handled entirely by the `baw` CLI.
 
-## Known limitations
+## Known limitations (routing engine)
 
 We prefer to state these plainly:
 
-- **Runs locally.** Quoting and execution go through the `baw` CLI, which needs a signed-in Agentic Wallet session on the same machine. There is no hosted deployment.
+- **Execution runs locally.** Quoting and execution go through the `baw` CLI, which needs a signed-in Agentic Wallet session on the same machine. The Shield site, the published verdicts and a replay of the latest scan are hosted on GitHub Pages.
 - **Quotes are indicative, not firm.** The executed price can differ from the quote within the slippage cap (1% by default).
 - **The thresholds are heuristics.** 300 bps vs reference/oracle, 500 bps vs the issuer median, 50 bps of multiplier disagreement and 2,000 bps "extreme" are tuned to catch broken off-hours routes, not ordinary premiums or weekend discounts. They are not yet tightened for market hours.
 - **The issuer-median signal needs three live issuers.** With only two, a median cannot tell which one is wrong, so that signal abstains and grading relies on the reference, the oracle and the multiplier check.
@@ -422,12 +457,7 @@ We prefer to state these plainly:
 
 ## Next steps
 
-- **Size-aware routing:** quote each issuer at several order sizes and route on the effective price at the actual order size, since the best issuer at 5 USDT is not always the best at 100.
-- **Contract-level issuer risk:** read pause, blacklist, owner and upgradeability state for each token contract and show it next to the price, without mixing it into the price grade.
-- **Market-hours thresholds:** tighten the reference and oracle bands while the US market is open, once they can be calibrated on market-hours data.
-- **Sell route:** pick the issuer that pays the most per share when exiting.
-- **Daily circuit breaker:** stop live execution after a daily loss or repeated failed orders, read from the trade log.
-- **Public agent endpoint:** expose the Agent Studio agent through a tunnel or hosted runtime so other agents can reach it without running it locally.
+See the [Roadmap](#roadmap) in the Shield section.
 
 ## License
 
