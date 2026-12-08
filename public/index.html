@@ -3,31 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TriQuote</title>
+<title>TriQuote Shield · engine dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2.5 6.5 11.5v18.8C6.5 46 17.4 58.4 32 61.5 46.6 58.4 57.5 46 57.5 30.3V11.5L32 2.5Z' fill='%23F0B90B'/%3E%3Cpath d='M32 7.6 11 15v15.3C11 43.4 20 53.6 32 56.4 44 53.6 53 43.4 53 30.3V15L32 7.6Z' fill='%23181A20'/%3E%3Crect x='17.5' y='30' width='8' height='17' rx='2.4' fill='%232EBD85'/%3E%3Crect x='38.5' y='30' width='8' height='17' rx='2.4' fill='%232EBD85'/%3E%3Crect x='28' y='30' width='8' height='17' rx='2.4' fill='%23F6465D'/%3E%3Crect x='28' y='12' width='8' height='12' rx='2.4' fill='%23F6465D' transform='rotate(10 32 24)'/%3E%3Cpath d='M14 26.5H50' stroke='%23F0B90B' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='2.6 2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0b0d10;
-  --panel: #12161b;
-  --panel-2: #171c22;
-  --line: #232a32;
-  --text: #e8ecf1;
-  --muted: #8a96a3;
+  --bg: #0b0e11;
+  --panel: #181a20;
+  --panel-2: #1e2329;
+  --line: #2b3139;
+  --text: #eaecef;
+  --muted: #848e9c;
   --gold: #f0b90b;
-  --green: #2fd98b;
-  --green-bg: rgba(47, 217, 139, 0.12);
-  --red: #ff5c6c;
-  --red-bg: rgba(255, 92, 108, 0.12);
+  --green: #2ebd85;
+  --green-bg: rgba(46, 189, 133, 0.12);
+  --red: #f6465d;
+  --red-bg: rgba(246, 70, 93, 0.12);
   --amber: #ffb547;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  --sans: Archivo, ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; }
 a { color: var(--gold); }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
 header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.brand h1 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
+.back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 13px; margin-bottom: 10px; }
+.back:hover { color: var(--gold); }
+.brand h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+.brand h1 svg { width: 34px; height: 34px; }
 .brand h1 span { color: var(--gold); }
+.filter { display: inline-flex; gap: 4px; }
+.filter button { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 12px; }
+.filter button[aria-pressed="true"] { background: var(--gold); color: #181a20; border-color: var(--gold); }
 .brand p { margin: 4px 0 0; color: var(--muted); }
 .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; }
@@ -91,7 +101,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>Tri<span>Quote</span></h1>
+      <a class="back" href="https://0xr-1.github.io/TriQuote/">← TriQuote Shield</a>
+      <h1><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2.5 6.5 11.5v18.8C6.5 46 17.4 58.4 32 61.5 46.6 58.4 57.5 46 57.5 30.3V11.5L32 2.5Z" fill="#F0B90B"/><path d="M32 7.6 11 15v15.3C11 43.4 20 53.6 32 56.4 44 53.6 53 43.4 53 30.3V15L32 7.6Z" fill="#181A20"/><rect x="17.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="38.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="28" y="30" width="8" height="17" rx="2.4" fill="#F6465D"/><rect x="28" y="12" width="8" height="12" rx="2.4" fill="#F6465D" transform="rotate(10 32 24)"/><path d="M14 26.5H50" stroke="#F0B90B" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.6 2.4"/></svg><b>Tri<span>Quote</span> engine</b></h1>
       <p>One ticker. Three issuers. The cheapest <em>safe</em> fill on BNB Chain.</p>
     </div>
     <div class="controls">
@@ -112,6 +123,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
   <section class="panel">
     <div class="panel-head">
       <h2>Cross-issuer radar</h2>
+      <span class="filter" role="group" aria-label="Show"><button type="button" data-view="flagged" aria-pressed="true">Flagged</button><button type="button" data-view="all" aria-pressed="false">All</button></span>
       <span class="meta" id="scanMeta">waiting for first scan</span>
     </div>
     <div class="table-scroll">
@@ -163,7 +175,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
     </div>
   </section>
 
-  <footer>Quotes are live on BSC mainnet. Off-hours liquidity is thin, so prices shift between scans. Not financial advice.</footer>
+  <footer>Quotes come from BSC mainnet. Off-hours liquidity is thin, so prices shift between scans. Not financial advice.</footer>
 </div>
 
 <script>
@@ -198,8 +210,23 @@ function renderCell(row, issuer) {
   return `<div class="cell ${isBest ? "best" : "safe"}"><div class="price">${money(quote.pricePerShare)}</div>${premium}<span class="tag">${isBest ? "★ BEST" : escapeHtml(quote.symbol)}</span>${reasons}</div>`;
 }
 
+let VIEW = "flagged";
+let LAST = null;
+const isFlagged = (row) => (row.toxic?.length ?? 0) + (row.suspect?.length ?? 0) + (row.caution?.length ?? 0) > 0;
+const worstPremium = (row) => Math.max(-Infinity, ...[...(row.toxic ?? []), ...(row.suspect ?? []), ...(row.caution ?? [])].map((quote) => quote.premiumBps ?? -Infinity));
+const severity = (row) => {
+  if (row.toxic?.length && row.best) return 0;
+  if (row.toxic?.length || row.suspect?.length) return 1;
+  if (row.caution?.length) return 2;
+  return 3;
+};
 function renderRadar(payload) {
-  const rows = payload.rows;
+  LAST = payload;
+  const all = [...payload.rows].sort((a, b) => (severity(a) - severity(b)) || (worstPremium(b) - worstPremium(a)) || a.ticker.localeCompare(b.ticker));
+  const flaggedCount = all.filter(isFlagged).length;
+  document.querySelector('[data-view="flagged"]').textContent = `Flagged ${flaggedCount}`;
+  document.querySelector('[data-view="all"]').textContent = `All ${all.length}`;
+  const rows = VIEW === "flagged" ? all.filter(isFlagged) : all;
   $("threshold").textContent = payload.toxicThresholdBps;
   $("suspectThreshold").textContent = payload.suspectThresholdBps ?? 500;
   if (!rows.length) {
@@ -218,6 +245,14 @@ function renderRadar(payload) {
     </tr>`;
   }).join("");
 }
+
+document.querySelector(".filter").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-view]");
+  if (!button) return;
+  VIEW = button.dataset.view;
+  document.querySelectorAll(".filter button").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+  if (LAST) renderRadar(LAST);
+});
 
 function renderKpis(payload) {
   const rows = payload.rows;
