@@ -11,7 +11,7 @@ The same US stock trades on BNB Chain as several tokens (bStocks `SPYB`, Ondo `S
 TriQuote Shield is a contract on BNB Chain where **Agent ID holders** publish their trading limits, record the route checks they ran, and report toxic routes. One Agent ID = one report per route, so fake wallets cannot flood it. A route reported by 3 different Agent IDs is flagged for everyone. Reports expire after 7 to 14 days.
 
 - Shield contract (BNB Chain, 56): `0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B`
-- Verdicts (latest TriQuote scan, with ready calldata): `https://0xr-1.github.io/TriQuote/verdicts.json`
+- Verdicts (latest TriQuote scan, with ready calldata): `https://triquote.xyz/verdicts.json`
 - The contract has no owner, takes no BNB (`value` is always `0`), asks for no approvals and never moves funds.
 
 ## Before any write
@@ -58,7 +58,7 @@ If the ticker's `reportToxic` list is not empty, explain the route and its `expl
 
 ## Status
 
-Tell the user they can see members, checks, blocked routes and reports at `https://0xr-1.github.io/TriQuote/`.
+Tell the user they can see members, checks, blocked routes and reports at `https://triquote.xyz/`.
 
 ## Rules
 

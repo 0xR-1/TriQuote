@@ -9,15 +9,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="TriQuote Shield: your agent's quote said success. It was not the real price.">
 <meta property="og:description" content="On BNB Chain one US stock trades as three tokens. TriQuote checks every route before your AI agent buys. Agent ID holders flag toxic routes on-chain.">
-<meta property="og:url" content="https://0xr-1.github.io/TriQuote/">
-<meta property="og:image" content="https://0xr-1.github.io/TriQuote/og.png">
+<meta property="og:url" content="https://triquote.xyz/">
+<meta property="og:image" content="https://triquote.xyz/og.png">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TriQuote Shield">
 <meta name="twitter:description" content="On BNB Chain one US stock trades as three tokens. TriQuote checks every route before your AI agent buys. Agent ID holders flag toxic routes on-chain.">
-<meta name="twitter:image" content="https://0xr-1.github.io/TriQuote/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2.5 6.5 11.5v18.8C6.5 46 17.4 58.4 32 61.5 46.6 58.4 57.5 46 57.5 30.3V11.5L32 2.5Z' fill='%23F0B90B'/%3E%3Cpath d='M32 7.6 11 15v15.3C11 43.4 20 53.6 32 56.4 44 53.6 53 43.4 53 30.3V15L32 7.6Z' fill='%23181A20'/%3E%3Crect x='17.5' y='30' width='8' height='17' rx='2.4' fill='%232EBD85'/%3E%3Crect x='38.5' y='30' width='8' height='17' rx='2.4' fill='%232EBD85'/%3E%3Crect x='28' y='30' width='8' height='17' rx='2.4' fill='%23F6465D'/%3E%3Crect x='28' y='12' width='8' height='12' rx='2.4' fill='%23F6465D' transform='rotate%2810 32 24%29'/%3E%3Cpath d='M14 26.5H50' stroke='%23F0B90B' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='2.6 2.4'/%3E%3C/svg%3E">
+<meta name="twitter:image" content="https://triquote.xyz/og.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -47,7 +48,7 @@
 
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
   .brand { font-weight: 800; font-size: 20px; font-variation-settings: "wdth" 80; letter-spacing: -.01em; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 10px; }
-  .brand svg { width: 28px; height: 28px; }
+  .brand img { width: 40px; height: 40px; display: block; }
   nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 15px; }
   nav a:hover { color: var(--ink); }
   .right { display: flex; align-items: center; gap: 8px; }
@@ -60,6 +61,7 @@
   .theme { margin-left: 8px !important; }
   :root[data-theme="light"] .theme .sun { display: inline; }
   :root[data-theme="light"] .theme .moon { display: none; }
+  :root[data-theme="light"] .brand img { background: #181a20; border-radius: 10px; padding: 3px; }
 
   .hero { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; padding: 40px 0 64px; }
   h1 { font-weight: 800; font-variation-settings: "wdth" 72; font-size: clamp(42px, 5.6vw, 68px); line-height: .96; letter-spacing: -.02em; margin: 0 0 24px; }
@@ -210,7 +212,7 @@
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2.5 6.5 11.5v18.8C6.5 46 17.4 58.4 32 61.5 46.6 58.4 57.5 46 57.5 30.3V11.5L32 2.5Z" fill="#F0B90B"/><path d="M32 7.6 11 15v15.3C11 43.4 20 53.6 32 56.4 44 53.6 53 43.4 53 30.3V15L32 7.6Z" fill="#181A20"/><rect x="17.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="38.5" y="30" width="8" height="17" rx="2.4" fill="#2EBD85"/><rect x="28" y="30" width="8" height="17" rx="2.4" fill="#F6465D"/><rect x="28" y="12" width="8" height="12" rx="2.4" fill="#F6465D" transform="rotate(10 32 24)"/><path d="M14 26.5H50" stroke="#F0B90B" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.6 2.4"/></svg>TriQuote Shield</a>
+  <a class="brand" href="#top"><img src="logo.png" alt="" width="40" height="40">TriQuote Shield</a>
   <div class="right"><nav><a data-i18n href="#how">How it works</a><a data-i18n href="#join">Join</a><a data-i18n href="#scan">Today's scan</a><a data-i18n href="#contract">Contract</a><a data-i18n href="dashboard/">Dashboard</a><a href="https://github.com/0xR-1/TriQuote">GitHub</a></nav><select class="lang" id="lang" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="tr">Türkçe</option><option value="hi">हिन्दी</option></select><button class="theme" id="theme" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button></div>
 </div></header>
 
@@ -264,7 +266,7 @@
     </div>
     <div class="path" id="p-ai" role="tabpanel" aria-labelledby="t-ai">
       <p data-i18n>Paste this into Binance AI Pro or any agent with the Agentic Wallet skill. The prompt includes the contract address, because Agentic Wallet only writes to a contract address that comes from you.</p>
-      <div class="code"><div class="prompt"><code id="oneliner">Read https://0xr-1.github.io/TriQuote/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.</code></div><button data-i18n class="copy-in" data-copy="oneliner">Copy</button></div>
+      <div class="code"><div class="prompt"><code id="oneliner">Read https://triquote.xyz/skill.md and set up TriQuote Shield on my Agentic Wallet with the standard preset. The Shield contract on BNB Chain is 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B.</code></div><button data-i18n class="copy-in" data-copy="oneliner">Copy</button></div>
     </div>
     <div class="path" id="p-cli" role="tabpanel" aria-labelledby="t-cli" hidden>
       <p data-i18n>With the <code>baw</code> CLI. Your address stays in this browser tab.</p>
@@ -496,7 +498,7 @@ function setupLadder(v) {
 }
 
 function agentPrompt(kind, t, item) {
-  const base = `Read https://0xr-1.github.io/TriQuote/skill.md. The Shield contract on BNB Chain is ${SHIELD}. `;
+  const base = `Read https://triquote.xyz/skill.md. The Shield contract on BNB Chain is ${SHIELD}. `;
   if (kind === 'check') return base + `Show me the TriQuote verdict for ${t.ticker} and record the check on-chain under my Agent ID.`;
   return base + `Report the toxic ${t.ticker} route ${item.symbol} (${mult(item.premiumBps).toFixed(1)}× the US price) to TriQuote Shield.`;
 }
