@@ -2,7 +2,7 @@
   "shield": "0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B",
   "chainId": 56,
   "agentIdRegistry": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
-  "scannedAt": "2026-10-10T22:57:32.630Z",
+  "scannedAt": "2026-12-08T09:28:44.471Z",
   "setShieldPresets": {
     "strict": {
       "maxPremiumBps": 50,
@@ -22,133 +22,15 @@
   },
   "tickers": [
     {
-      "ticker": "SPY",
-      "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:24.118Z",
-      "reference": 780.155,
-      "best": {
-        "symbol": "SPYon",
-        "issuer": "Ondo",
-        "token": "0x6a708ead771238919d85930b5a0f10454e1c331a",
-        "premiumBps": -74
-      },
-      "routes": [
-        {
-          "symbol": "SPYon",
-          "issuer": "Ondo",
-          "token": "0x6a708ead771238919d85930b5a0f10454e1c331a",
-          "grade": "SAFE",
-          "premiumBps": -74,
-          "reasons": [],
-          "explain": []
-        },
-        {
-          "symbol": "SPYx",
-          "issuer": "xStocks",
-          "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
-          "grade": "TOXIC",
-          "premiumBps": 104225,
-          "reasons": [
-            "REF_PREMIUM",
-            "ORACLE_DEVIATION",
-            "PEER_OUTLIER",
-            "MULTIPLIER_MISMATCH"
-          ],
-          "explain": [
-            "priced above the real US stock price by 11.4x (reference $780.15)",
-            "disagrees with the on-chain price oracle",
-            "far from the other issuers' prices for the same stock",
-            "token-to-share ratio does not match the issuer's multiplier"
-          ]
-        },
-        {
-          "symbol": "SPYB",
-          "issuer": "bStocks",
-          "token": "0x7138b48df7d98d7e3cc221bfe7192d0a178182d8",
-          "grade": "SAFE",
-          "premiumBps": -28,
-          "reasons": [],
-          "explain": []
-        }
-      ],
-      "lossAvoidedUsd": 4.565508284490788,
-      "recordCheck": {
-        "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
-        "symbol": "SPYx",
-        "grade": "TOXIC",
-        "inputData": "0x989ea87700000000000000000000000090a2a4c76b5d8c0bc892a69ea28aa775a8f2dd480000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000001972100000000000000000000000000000000000000000000000000000000000001f42eedbcaf21adf161f49930f28dd43dfebb2e0f99afa8b0e77a8e580f1ff680eb"
-      },
-      "reportToxic": [
-        {
-          "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
-          "symbol": "SPYx",
-          "premiumBps": 104225,
-          "reasons": [
-            "REF_PREMIUM",
-            "ORACLE_DEVIATION",
-            "PEER_OUTLIER",
-            "MULTIPLIER_MISMATCH"
-          ],
-          "explain": [
-            "priced above the real US stock price by 11.4x (reference $780.15)",
-            "disagrees with the on-chain price oracle",
-            "far from the other issuers' prices for the same stock",
-            "token-to-share ratio does not match the issuer's multiplier"
-          ],
-          "inputData": "0x98269ad900000000000000000000000090a2a4c76b5d8c0bc892a69ea28aa775a8f2dd4800000000000000000000000000000000000000000000000000000000000197212eedbcaf21adf161f49930f28dd43dfebb2e0f99afa8b0e77a8e580f1ff680eb"
-        }
-      ]
-    },
-    {
-      "ticker": "MSFT",
-      "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:16.643Z",
-      "reference": 534.395,
-      "best": {
-        "symbol": "MSFTon",
-        "issuer": "Ondo",
-        "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
-        "premiumBps": -37
-      },
-      "routes": [
-        {
-          "symbol": "MSFTon",
-          "issuer": "Ondo",
-          "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
-          "grade": "SAFE",
-          "premiumBps": -37,
-          "reasons": [],
-          "explain": []
-        },
-        {
-          "symbol": "MSFTB",
-          "issuer": "bStocks",
-          "token": "0x80106cb3ead06659a5ad19df39d9b4733863b9b0",
-          "grade": "SAFE",
-          "premiumBps": 7,
-          "reasons": [],
-          "explain": []
-        }
-      ],
-      "lossAvoidedUsd": null,
-      "recordCheck": {
-        "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
-        "symbol": "MSFTon",
-        "grade": "SAFE",
-        "inputData": "0x989ea8770000000000000000000000006bfe75d1ad432050ea973c3a3dcd88f02e2444c30000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdb00000000000000000000000000000000000000000000000000000000000001f436abe1e3b2379e6999acb8bfacd3ee840bd0bfab726079c5cbbca3ce821aa1a2"
-      },
-      "reportToxic": []
-    },
-    {
       "ticker": "COIN",
       "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:29.393Z",
-      "reference": 181.145,
+      "quotedAt": "2026-12-08T09:28:38.697Z",
+      "reference": 99.785,
       "best": {
-        "symbol": "COINB",
-        "issuer": "bStocks",
-        "token": "0x585bde7c54abb5ccd7791f923d6c2187635f3952",
-        "premiumBps": -13
+        "symbol": "COINon",
+        "issuer": "Ondo",
+        "token": "0xf8589b526fdd65f7f301c605a6e04f0f1b4b3620",
+        "premiumBps": 21
       },
       "routes": [
         {
@@ -161,74 +43,294 @@
           "explain": []
         },
         {
+          "symbol": "COINx",
+          "issuer": "xStocks",
+          "token": "0x364f210f430ec2448fc68a49203040f6124096f0",
+          "grade": "TOXIC",
+          "premiumBps": 114261,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 12.4x (reference $99.78)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
+        },
+        {
           "symbol": "COINB",
           "issuer": "bStocks",
           "token": "0x585bde7c54abb5ccd7791f923d6c2187635f3952",
           "grade": "SAFE",
-          "premiumBps": -13,
+          "premiumBps": 186,
           "reasons": [],
           "explain": []
         }
       ],
-      "lossAvoidedUsd": null,
+      "lossAvoidedUsd": 4.596795968318103,
       "recordCheck": {
-        "token": "0x585bde7c54abb5ccd7791f923d6c2187635f3952",
-        "symbol": "COINB",
-        "grade": "SAFE",
-        "inputData": "0x989ea877000000000000000000000000585bde7c54abb5ccd7791f923d6c2187635f39520000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff300000000000000000000000000000000000000000000000000000000000001f484a7363997cc3ad7a32088c32e3f688ab013b120fdb5b35ef62c1c488d56bd64"
+        "token": "0x364f210f430ec2448fc68a49203040f6124096f0",
+        "symbol": "COINx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea877000000000000000000000000364f210f430ec2448fc68a49203040f6124096f00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000001be5500000000000000000000000000000000000000000000000000000000000001f42f7d67e7d75f0454c5478392f1153ac18429d10c5bde0f53aad5cc106435dfd3"
       },
-      "reportToxic": []
+      "reportToxic": [
+        {
+          "token": "0x364f210f430ec2448fc68a49203040f6124096f0",
+          "symbol": "COINx",
+          "premiumBps": 114261,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 12.4x (reference $99.78)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad9000000000000000000000000364f210f430ec2448fc68a49203040f6124096f0000000000000000000000000000000000000000000000000000000000001be552f7d67e7d75f0454c5478392f1153ac18429d10c5bde0f53aad5cc106435dfd3"
+        }
+      ]
     },
     {
-      "ticker": "TSLA",
+      "ticker": "SPY",
       "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:09.326Z",
-      "reference": 382.825,
+      "quotedAt": "2026-12-08T09:28:28.660Z",
+      "reference": 724.74,
       "best": {
-        "symbol": "TSLAB",
-        "issuer": "bStocks",
-        "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
-        "premiumBps": -1
+        "symbol": "SPYon",
+        "issuer": "Ondo",
+        "token": "0x6a708ead771238919d85930b5a0f10454e1c331a",
+        "premiumBps": -84
       },
       "routes": [
         {
-          "symbol": "TSLAon",
+          "symbol": "SPYon",
           "issuer": "Ondo",
-          "token": "0x2494b603319d4d9f9715c9f4496d9e0364b59d93",
+          "token": "0x6a708ead771238919d85930b5a0f10454e1c331a",
           "grade": "SAFE",
-          "premiumBps": 21,
+          "premiumBps": -84,
           "reasons": [],
           "explain": []
         },
         {
-          "symbol": "TSLAB",
+          "symbol": "SPYx",
+          "issuer": "xStocks",
+          "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+          "grade": "TOXIC",
+          "premiumBps": 44868,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER",
+            "MULTIPLIER_MISMATCH"
+          ],
+          "explain": [
+            "priced above the real US stock price by 5.5x (reference $724.74)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock",
+            "token-to-share ratio does not match the issuer's multiplier"
+          ]
+        },
+        {
+          "symbol": "SPYB",
           "issuer": "bStocks",
-          "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
+          "token": "0x7138b48df7d98d7e3cc221bfe7192d0a178182d8",
           "grade": "SAFE",
-          "premiumBps": -1,
+          "premiumBps": -14,
           "reasons": [],
           "explain": []
         }
       ],
-      "lossAvoidedUsd": null,
+      "lossAvoidedUsd": 4.096417314940867,
       "recordCheck": {
-        "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
-        "symbol": "TSLAB",
-        "grade": "SAFE",
-        "inputData": "0x989ea8770000000000000000000000005b1910eaad6450e50f816082aa078c41f10c292f0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000001f4bfce79595f90051b095c6cd119c3251f22f96915f71356917e642db6b805f762"
+        "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+        "symbol": "SPYx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea87700000000000000000000000090a2a4c76b5d8c0bc892a69ea28aa775a8f2dd480000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000af4400000000000000000000000000000000000000000000000000000000000001f42268dd7a7471cf3f9da6813ecdb4461df3fa7b36361433a26e459305960b3b4a"
       },
-      "reportToxic": []
+      "reportToxic": [
+        {
+          "token": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+          "symbol": "SPYx",
+          "premiumBps": 44868,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER",
+            "MULTIPLIER_MISMATCH"
+          ],
+          "explain": [
+            "priced above the real US stock price by 5.5x (reference $724.74)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock",
+            "token-to-share ratio does not match the issuer's multiplier"
+          ],
+          "inputData": "0x98269ad900000000000000000000000090a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48000000000000000000000000000000000000000000000000000000000000af442268dd7a7471cf3f9da6813ecdb4461df3fa7b36361433a26e459305960b3b4a"
+        }
+      ]
+    },
+    {
+      "ticker": "QQQ",
+      "usdtAmount": 5,
+      "quotedAt": "2026-12-08T09:28:29.086Z",
+      "reference": 649.481818,
+      "best": {
+        "symbol": "QQQon",
+        "issuer": "Ondo",
+        "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
+        "premiumBps": -32
+      },
+      "routes": [
+        {
+          "symbol": "QQQon",
+          "issuer": "Ondo",
+          "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
+          "grade": "SAFE",
+          "premiumBps": -32,
+          "reasons": [],
+          "explain": []
+        },
+        {
+          "symbol": "QQQx",
+          "issuer": "xStocks",
+          "token": "0xa753a7395cae905cd615da0b82a53e0560f250af",
+          "grade": "TOXIC",
+          "premiumBps": 44814,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 5.5x (reference $649.48)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
+        },
+        {
+          "symbol": "QQQB",
+          "issuer": "bStocks",
+          "token": "0x205812cdbed920aff76c6580abd681a46d11efc7",
+          "grade": "SAFE",
+          "premiumBps": -3,
+          "reasons": [],
+          "explain": []
+        }
+      ],
+      "lossAvoidedUsd": 4.090777826882875,
+      "recordCheck": {
+        "token": "0xa753a7395cae905cd615da0b82a53e0560f250af",
+        "symbol": "QQQx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea877000000000000000000000000a753a7395cae905cd615da0b82a53e0560f250af0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000af0e00000000000000000000000000000000000000000000000000000000000001f439128991dc32cb0d99587d1240af3be151fdfbf247246801a243113929db93c5"
+      },
+      "reportToxic": [
+        {
+          "token": "0xa753a7395cae905cd615da0b82a53e0560f250af",
+          "symbol": "QQQx",
+          "premiumBps": 44814,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 5.5x (reference $649.48)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad9000000000000000000000000a753a7395cae905cd615da0b82a53e0560f250af000000000000000000000000000000000000000000000000000000000000af0e39128991dc32cb0d99587d1240af3be151fdfbf247246801a243113929db93c5"
+        }
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "usdtAmount": 5,
+      "quotedAt": "2026-12-08T09:28:16.057Z",
+      "reference": 461.673333,
+      "best": {
+        "symbol": "MSFTon",
+        "issuer": "Ondo",
+        "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
+        "premiumBps": -51
+      },
+      "routes": [
+        {
+          "symbol": "MSFTon",
+          "issuer": "Ondo",
+          "token": "0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3",
+          "grade": "SAFE",
+          "premiumBps": -51,
+          "reasons": [],
+          "explain": []
+        },
+        {
+          "symbol": "MSFTx",
+          "issuer": "xStocks",
+          "token": "0x5621737f42dae558b81269fcb9e9e70c19aa6b35",
+          "grade": "TOXIC",
+          "premiumBps": 55302,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 6.5x (reference $461.67)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
+        },
+        {
+          "symbol": "MSFTB",
+          "issuer": "bStocks",
+          "token": "0x80106cb3ead06659a5ad19df39d9b4733863b9b0",
+          "grade": "SAFE",
+          "premiumBps": -25,
+          "reasons": [],
+          "explain": []
+        }
+      ],
+      "lossAvoidedUsd": 4.238252837535389,
+      "recordCheck": {
+        "token": "0x5621737f42dae558b81269fcb9e9e70c19aa6b35",
+        "symbol": "MSFTx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea8770000000000000000000000005621737f42dae558b81269fcb9e9e70c19aa6b350000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000d80600000000000000000000000000000000000000000000000000000000000001f499b46bfba9147b2a09d6c3b675203d9d953e039c9b62a51523596ef094edb43c"
+      },
+      "reportToxic": [
+        {
+          "token": "0x5621737f42dae558b81269fcb9e9e70c19aa6b35",
+          "symbol": "MSFTx",
+          "premiumBps": 55302,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 6.5x (reference $461.67)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad90000000000000000000000005621737f42dae558b81269fcb9e9e70c19aa6b35000000000000000000000000000000000000000000000000000000000000d80699b46bfba9147b2a09d6c3b675203d9d953e039c9b62a51523596ef094edb43c"
+        }
+      ]
     },
     {
       "ticker": "META",
       "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:16.997Z",
-      "reference": 718.905,
+      "quotedAt": "2026-12-08T09:28:16.331Z",
+      "reference": 658.1,
       "best": {
         "symbol": "METAon",
         "issuer": "Ondo",
         "token": "0xd7df5863a3e742f0c767768cdfcb63f09e0422f6",
-        "premiumBps": -8
+        "premiumBps": -10
       },
       "routes": [
         {
@@ -236,9 +338,26 @@
           "issuer": "Ondo",
           "token": "0xd7df5863a3e742f0c767768cdfcb63f09e0422f6",
           "grade": "SAFE",
-          "premiumBps": -8,
+          "premiumBps": -10,
           "reasons": [],
           "explain": []
+        },
+        {
+          "symbol": "METAx",
+          "issuer": "xStocks",
+          "token": "0x96702be57cd9777f835117a809c7124fe4ec989a",
+          "grade": "TOXIC",
+          "premiumBps": 37781,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 4.8x (reference $658.10)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
         },
         {
           "symbol": "METAB",
@@ -250,105 +369,42 @@
           "explain": []
         }
       ],
-      "lossAvoidedUsd": null,
+      "lossAvoidedUsd": 3.954581946336797,
       "recordCheck": {
-        "token": "0xd7df5863a3e742f0c767768cdfcb63f09e0422f6",
-        "symbol": "METAon",
-        "grade": "SAFE",
-        "inputData": "0x989ea877000000000000000000000000d7df5863a3e742f0c767768cdfcb63f09e0422f60000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff800000000000000000000000000000000000000000000000000000000000001f4c36b4360bf9d716d6a18a7cb5d633f8530dcae59786aeab005e1ece3483ef959"
+        "token": "0x96702be57cd9777f835117a809c7124fe4ec989a",
+        "symbol": "METAx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea87700000000000000000000000096702be57cd9777f835117a809c7124fe4ec989a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000939500000000000000000000000000000000000000000000000000000000000001f46a7113e34194c0cb055abbce5a4049a19811426db939c371489bd2a8744b5462"
       },
-      "reportToxic": []
-    },
-    {
-      "ticker": "NVDA",
-      "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:09.484Z",
-      "reference": 230.695,
-      "best": {
-        "symbol": "NVDAB",
-        "issuer": "bStocks",
-        "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
-        "premiumBps": -12
-      },
-      "routes": [
+      "reportToxic": [
         {
-          "symbol": "NVDAon",
-          "issuer": "Ondo",
-          "token": "0xa9ee28c80f960b889dfbd1902055218cba016f75",
-          "grade": "SAFE",
-          "premiumBps": 7,
-          "reasons": [],
-          "explain": []
-        },
-        {
-          "symbol": "NVDAB",
-          "issuer": "bStocks",
-          "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
-          "grade": "SAFE",
-          "premiumBps": -12,
-          "reasons": [],
-          "explain": []
+          "token": "0x96702be57cd9777f835117a809c7124fe4ec989a",
+          "symbol": "METAx",
+          "premiumBps": 37781,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 4.8x (reference $658.10)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad900000000000000000000000096702be57cd9777f835117a809c7124fe4ec989a00000000000000000000000000000000000000000000000000000000000093956a7113e34194c0cb055abbce5a4049a19811426db939c371489bd2a8744b5462"
         }
-      ],
-      "lossAvoidedUsd": null,
-      "recordCheck": {
-        "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
-        "symbol": "NVDAB",
-        "grade": "SAFE",
-        "inputData": "0x989ea87700000000000000000000000002fca66c1d1afb4e2a7884261eb00f63598a74360000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff400000000000000000000000000000000000000000000000000000000000001f4a47b5fa8af0ff40104e6f4dd2d7a014a87a0fa87e1150e7bfa018334acdee097"
-      },
-      "reportToxic": []
-    },
-    {
-      "ticker": "QQQ",
-      "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:24.331Z",
-      "reference": 751.735,
-      "best": {
-        "symbol": "QQQon",
-        "issuer": "Ondo",
-        "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
-        "premiumBps": -21
-      },
-      "routes": [
-        {
-          "symbol": "QQQon",
-          "issuer": "Ondo",
-          "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
-          "grade": "SAFE",
-          "premiumBps": -21,
-          "reasons": [],
-          "explain": []
-        },
-        {
-          "symbol": "QQQB",
-          "issuer": "bStocks",
-          "token": "0x205812cdbed920aff76c6580abd681a46d11efc7",
-          "grade": "SAFE",
-          "premiumBps": -10,
-          "reasons": [],
-          "explain": []
-        }
-      ],
-      "lossAvoidedUsd": null,
-      "recordCheck": {
-        "token": "0x0cde6936d305d5b34667fc46425e852efd73559a",
-        "symbol": "QQQon",
-        "grade": "SAFE",
-        "inputData": "0x989ea8770000000000000000000000000cde6936d305d5b34667fc46425e852efd73559a0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeb00000000000000000000000000000000000000000000000000000000000001f428f535bbd94f6bde6cdb7b6d70f6a6144d27ed43950806dc94f5679bc41eac5d"
-      },
-      "reportToxic": []
+      ]
     },
     {
       "ticker": "AAPL",
       "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:09.570Z",
-      "reference": 336.405,
+      "quotedAt": "2026-12-08T09:27:56.268Z",
+      "reference": 348.46375,
       "best": {
         "symbol": "AAPLon",
         "issuer": "Ondo",
         "token": "0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4",
-        "premiumBps": -15
+        "premiumBps": -19
       },
       "routes": [
         {
@@ -356,79 +412,73 @@
           "issuer": "Ondo",
           "token": "0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4",
           "grade": "SAFE",
-          "premiumBps": -15,
+          "premiumBps": -19,
           "reasons": [],
           "explain": []
+        },
+        {
+          "symbol": "AAPLx",
+          "issuer": "xStocks",
+          "token": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+          "grade": "TOXIC",
+          "premiumBps": 40909,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 5.1x (reference $348.46)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
         },
         {
           "symbol": "AAPLB",
           "issuer": "bStocks",
           "token": "0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a",
           "grade": "SAFE",
-          "premiumBps": -6,
+          "premiumBps": -1,
           "reasons": [],
           "explain": []
         }
       ],
-      "lossAvoidedUsd": null,
+      "lossAvoidedUsd": 4.019736833250274,
       "recordCheck": {
-        "token": "0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4",
-        "symbol": "AAPLon",
-        "grade": "SAFE",
-        "inputData": "0x989ea877000000000000000000000000390a684ef9cade28a7ad0dfa61ab1eb3842618c40000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff100000000000000000000000000000000000000000000000000000000000001f423a3faf90a4a0a1602cdaf99ba6f4386fabe596136f5ff91ed8ea34e9f7263ed"
+        "token": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+        "symbol": "AAPLx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea8770000000000000000000000009d275685dc284c8eb1c79f6aba7a63dc75ec890a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000009fcd00000000000000000000000000000000000000000000000000000000000001f4ce5937b12cfab117ae98a573a67979c1bc9ce7b0d786a7c7f164972130c36045"
       },
-      "reportToxic": []
-    },
-    {
-      "ticker": "AMZN",
-      "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:23.039Z",
-      "reference": 262.33,
-      "best": {
-        "symbol": "AMZNB",
-        "issuer": "bStocks",
-        "token": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
-        "premiumBps": 16
-      },
-      "routes": [
+      "reportToxic": [
         {
-          "symbol": "AMZNon",
-          "issuer": "Ondo",
-          "token": "0x4553cfe1c09f37f38b12dc509f676964e392f8fc",
-          "grade": "SAFE",
-          "premiumBps": 20,
-          "reasons": [],
-          "explain": []
-        },
-        {
-          "symbol": "AMZNB",
-          "issuer": "bStocks",
-          "token": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
-          "grade": "SAFE",
-          "premiumBps": 16,
-          "reasons": [],
-          "explain": []
+          "token": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+          "symbol": "AAPLx",
+          "premiumBps": 40909,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 5.1x (reference $348.46)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad90000000000000000000000009d275685dc284c8eb1c79f6aba7a63dc75ec890a0000000000000000000000000000000000000000000000000000000000009fcdce5937b12cfab117ae98a573a67979c1bc9ce7b0d786a7c7f164972130c36045"
         }
-      ],
-      "lossAvoidedUsd": null,
-      "recordCheck": {
-        "token": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
-        "symbol": "AMZNB",
-        "grade": "SAFE",
-        "inputData": "0x989ea8770000000000000000000000001a4b499833a79a09ad7cf1d42d7dacf71e92eb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001f48241451c3a7e0f72fb02683878673754a4fa201930fcd5f22159156365fa950b"
-      },
-      "reportToxic": []
+      ]
     },
     {
       "ticker": "GOOGL",
       "usdtAmount": 5,
-      "quotedAt": "2026-10-10T22:57:17.386Z",
-      "reference": 351.565,
+      "quotedAt": "2026-12-08T09:28:16.758Z",
+      "reference": 289.592,
       "best": {
-        "symbol": "GOOGLB",
-        "issuer": "bStocks",
-        "token": "0x3f53de71c126bdabae20f9cd64848d317f6c3238",
-        "premiumBps": -7
+        "symbol": "GOOGLon",
+        "issuer": "Ondo",
+        "token": "0x091fc7778e6932d4009b087b191d1ee3bac5729a",
+        "premiumBps": -17
       },
       "routes": [
         {
@@ -436,28 +486,284 @@
           "issuer": "Ondo",
           "token": "0x091fc7778e6932d4009b087b191d1ee3bac5729a",
           "grade": "SAFE",
-          "premiumBps": -5,
+          "premiumBps": -17,
           "reasons": [],
           "explain": []
+        },
+        {
+          "symbol": "GOOGLx",
+          "issuer": "xStocks",
+          "token": "0xe92f673ca36c5e2efd2de7628f815f84807e803f",
+          "grade": "TOXIC",
+          "premiumBps": 80266,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 9.0x (reference $289.59)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
         },
         {
           "symbol": "GOOGLB",
           "issuer": "bStocks",
           "token": "0x3f53de71c126bdabae20f9cd64848d317f6c3238",
           "grade": "SAFE",
-          "premiumBps": -7,
+          "premiumBps": -2,
           "reasons": [],
           "explain": []
         }
       ],
-      "lossAvoidedUsd": null,
+      "lossAvoidedUsd": 4.447008478175562,
       "recordCheck": {
-        "token": "0x3f53de71c126bdabae20f9cd64848d317f6c3238",
-        "symbol": "GOOGLB",
-        "grade": "SAFE",
-        "inputData": "0x989ea8770000000000000000000000003f53de71c126bdabae20f9cd64848d317f6c32380000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff900000000000000000000000000000000000000000000000000000000000001f4e6b38e23289404532f71c95ed05fa02f354bebcf7eb641dcce7640d8a0ab9672"
+        "token": "0xe92f673ca36c5e2efd2de7628f815f84807e803f",
+        "symbol": "GOOGLx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea877000000000000000000000000e92f673ca36c5e2efd2de7628f815f84807e803f0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000001398a00000000000000000000000000000000000000000000000000000000000001f4f9312ba5710fd8809bd105cc962f49520bbcf73d5879053c875e388004a030cf"
       },
-      "reportToxic": []
+      "reportToxic": [
+        {
+          "token": "0xe92f673ca36c5e2efd2de7628f815f84807e803f",
+          "symbol": "GOOGLx",
+          "premiumBps": 80266,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 9.0x (reference $289.59)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad9000000000000000000000000e92f673ca36c5e2efd2de7628f815f84807e803f000000000000000000000000000000000000000000000000000000000001398af9312ba5710fd8809bd105cc962f49520bbcf73d5879053c875e388004a030cf"
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "usdtAmount": 5,
+      "quotedAt": "2026-12-08T09:27:56.919Z",
+      "reference": 133.92,
+      "best": {
+        "symbol": "NVDAB",
+        "issuer": "bStocks",
+        "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+        "premiumBps": -18
+      },
+      "routes": [
+        {
+          "symbol": "NVDAon",
+          "issuer": "Ondo",
+          "token": "0xa9ee28c80f960b889dfbd1902055218cba016f75",
+          "grade": "SAFE",
+          "premiumBps": -15,
+          "reasons": [],
+          "explain": []
+        },
+        {
+          "symbol": "NVDAx",
+          "issuer": "xStocks",
+          "token": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+          "grade": "TOXIC",
+          "premiumBps": 269050,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 27.9x (reference $133.92)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
+        },
+        {
+          "symbol": "NVDAB",
+          "issuer": "bStocks",
+          "token": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+          "grade": "SAFE",
+          "premiumBps": -18,
+          "reasons": [],
+          "explain": []
+        }
+      ],
+      "lossAvoidedUsd": 4.821146961801399,
+      "recordCheck": {
+        "token": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+        "symbol": "NVDAx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea877000000000000000000000000c845b2894dbddd03858fd2d643b4ef725fe0849d00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000041afa00000000000000000000000000000000000000000000000000000000000001f4a1391dc3caea858cf4467f23279ba14c4f5a6fbd5f63280f4443ac331ba9e78e"
+      },
+      "reportToxic": [
+        {
+          "token": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+          "symbol": "NVDAx",
+          "premiumBps": 269050,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 27.9x (reference $133.92)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad9000000000000000000000000c845b2894dbddd03858fd2d643b4ef725fe0849d0000000000000000000000000000000000000000000000000000000000041afaa1391dc3caea858cf4467f23279ba14c4f5a6fbd5f63280f4443ac331ba9e78e"
+        }
+      ]
+    },
+    {
+      "ticker": "AMZN",
+      "usdtAmount": 5,
+      "quotedAt": "2026-12-08T09:28:27.608Z",
+      "reference": 256.616018,
+      "best": {
+        "symbol": "AMZNon",
+        "issuer": "Ondo",
+        "token": "0x4553cfe1c09f37f38b12dc509f676964e392f8fc",
+        "premiumBps": 9
+      },
+      "routes": [
+        {
+          "symbol": "AMZNon",
+          "issuer": "Ondo",
+          "token": "0x4553cfe1c09f37f38b12dc509f676964e392f8fc",
+          "grade": "SAFE",
+          "premiumBps": 9,
+          "reasons": [],
+          "explain": []
+        },
+        {
+          "symbol": "AMZNx",
+          "issuer": "xStocks",
+          "token": "0x3557ba345b01efa20a1bddc61f573bfd87195081",
+          "grade": "TOXIC",
+          "premiumBps": 69521,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 8.0x (reference $256.62)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
+        },
+        {
+          "symbol": "AMZNB",
+          "issuer": "bStocks",
+          "token": "0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00",
+          "grade": "SAFE",
+          "premiumBps": 10,
+          "reasons": [],
+          "explain": []
+        }
+      ],
+      "lossAvoidedUsd": 4.370691295177595,
+      "recordCheck": {
+        "token": "0x3557ba345b01efa20a1bddc61f573bfd87195081",
+        "symbol": "AMZNx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea8770000000000000000000000003557ba345b01efa20a1bddc61f573bfd8719508100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000010f9100000000000000000000000000000000000000000000000000000000000001f44926ee691e592ba567d031f80290c0ad2b313cb8d1443e3a3533d5a6e9a4b815"
+      },
+      "reportToxic": [
+        {
+          "token": "0x3557ba345b01efa20a1bddc61f573bfd87195081",
+          "symbol": "AMZNx",
+          "premiumBps": 69521,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 8.0x (reference $256.62)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad90000000000000000000000003557ba345b01efa20a1bddc61f573bfd871950810000000000000000000000000000000000000000000000000000000000010f914926ee691e592ba567d031f80290c0ad2b313cb8d1443e3a3533d5a6e9a4b815"
+        }
+      ]
+    },
+    {
+      "ticker": "TSLA",
+      "usdtAmount": 5,
+      "quotedAt": "2026-12-08T09:27:56.702Z",
+      "reference": 362.366667,
+      "best": {
+        "symbol": "TSLAB",
+        "issuer": "bStocks",
+        "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
+        "premiumBps": 13
+      },
+      "routes": [
+        {
+          "symbol": "TSLAon",
+          "issuer": "Ondo",
+          "token": "0x2494b603319d4d9f9715c9f4496d9e0364b59d93",
+          "grade": "SAFE",
+          "premiumBps": 13,
+          "reasons": [],
+          "explain": []
+        },
+        {
+          "symbol": "TSLAx",
+          "issuer": "xStocks",
+          "token": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+          "grade": "TOXIC",
+          "premiumBps": 79119,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 8.9x (reference $362.37)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ]
+        },
+        {
+          "symbol": "TSLAB",
+          "issuer": "bStocks",
+          "token": "0x5b1910eaad6450e50f816082aa078c41f10c292f",
+          "grade": "SAFE",
+          "premiumBps": 13,
+          "reasons": [],
+          "explain": []
+        }
+      ],
+      "lossAvoidedUsd": 4.438244456934824,
+      "recordCheck": {
+        "token": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+        "symbol": "TSLAx",
+        "grade": "TOXIC",
+        "inputData": "0x989ea8770000000000000000000000008ad3c73f833d3f9a523ab01476625f269aeb7cf00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000001350f00000000000000000000000000000000000000000000000000000000000001f4da3068c13ac6762d299668fafea082b97f04575263c52cbb50b51aba8945c7cf"
+      },
+      "reportToxic": [
+        {
+          "token": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+          "symbol": "TSLAx",
+          "premiumBps": 79119,
+          "reasons": [
+            "REF_PREMIUM",
+            "ORACLE_DEVIATION",
+            "PEER_OUTLIER"
+          ],
+          "explain": [
+            "priced above the real US stock price by 8.9x (reference $362.37)",
+            "disagrees with the on-chain price oracle",
+            "far from the other issuers' prices for the same stock"
+          ],
+          "inputData": "0x98269ad90000000000000000000000008ad3c73f833d3f9a523ab01476625f269aeb7cf0000000000000000000000000000000000000000000000000000000000001350fda3068c13ac6762d299668fafea082b97f04575263c52cbb50b51aba8945c7cf"
+        }
+      ]
     }
   ]
 }
