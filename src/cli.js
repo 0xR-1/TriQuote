@@ -349,6 +349,9 @@ async function withShield(summary, flags) {
     const blockedByShield = shielded.quotes.filter((quote) => quote.available && !quote.shield.allowed && !quote.toxic && !quote.suspect);
     if (!flags.json) {
       console.log(color.cyan(`Shield ${shieldAddress()} · ${agent} · max premium ${shield.maxPremiumBps} bps · caution ${shield.allowCaution ? "allowed" : "blocked"}${shield.custom ? "" : " (default)"}`));
+      for (const quote of shielded.quotes.filter((item) => item.shield.warning)) {
+        console.log(color.yellow(`  ⚑ ${quote.symbol}: ${quote.shield.warning} (${quote.shield.reports} reports)`));
+      }
       for (const quote of blockedByShield) {
         console.log(color.yellow(`  ⛨ ${quote.symbol} held back by shield: ${quote.shield.why}${quote.shield.reports ? ` (${quote.shield.reports} Agent ID reports)` : ""}`));
       }

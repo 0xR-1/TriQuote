@@ -46,8 +46,12 @@ test('shield limits and community flags re-pick the route', () => {
   const loose = { maxPremiumBps: 150, allowCaution: false };
   assert.equal(applyShield(spy, loose, {}).best.symbol, spy.best.symbol);
   const flagged = applyShield(spy, loose, { [spy.best.address.toLowerCase()]: { flagged: true, reports: 3 } });
-  assert.notEqual(flagged.best.symbol, spy.best.symbol);
-  assert.equal(flagged.quotes.find((q) => q.symbol === spy.best.symbol).shield.reason, 4);
+  assert.equal(flagged.best.symbol, spy.best.symbol);
+  assert.match(flagged.best.shield.warning, /live check passed/);
+  const cautionRoute = { ...spy, quotes: spy.quotes.map((q) => (q.symbol === spy.best.symbol ? { ...q, grade: 'CAUTION' } : q)) };
+  const blocked = applyShield(cautionRoute, { maxPremiumBps: 150, allowCaution: true }, { [spy.best.address.toLowerCase()]: { flagged: true, reports: 3 } });
+  assert.notEqual(blocked.best.symbol, spy.best.symbol);
+  assert.equal(blocked.quotes.find((q) => q.symbol === spy.best.symbol).shield.reason, 4);
   assert.equal(applyShield(spy, { maxPremiumBps: 2000, allowCaution: true }, {}).quotes.find((q) => q.symbol === 'SPYx').shield.allowed, false);
 });
 

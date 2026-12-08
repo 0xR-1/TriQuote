@@ -107,3 +107,24 @@ test('member count tracks distinct Agent ID holders', async () => {
 test('contract cannot receive BNB', async () => {
   await fails(signers[1].sendTransaction({ to: await shield.getAddress(), value: 1n }));
 });
+
+test('reports expire after the report window and can be filed again', async () => {
+  const T = '0x' + '33'.repeat(20);
+  for (const i of [1, 2, 3]) await (await as(i).reportToxic(T, 5000, h)).wait();
+  assert.equal(await shield.isFlagged(T), true);
+  await fails(as(1).reportToxic(T, 5000, h));
+  await provider.send('evm_increaseTime', [8 * 86400]);
+  await provider.send('evm_mine', []);
+  assert.equal(await shield.reportCount(T), 3n);
+  assert.equal(await shield.isFlagged(T), true);
+  await fails(as(1).reportToxic(T, 5000, h));
+  await provider.send('evm_increaseTime', [8 * 86400]);
+  await provider.send('evm_mine', []);
+  assert.equal(await shield.reportCount(T), 0n);
+  assert.equal(await shield.isFlagged(T), false);
+  assert.equal(await shield.hasReported(T, await signers[1].getAddress()), false);
+  await fails(as(1).retractReport(T));
+  const again = await (await as(1).reportToxic(T, 5000, h, { gasLimit: 300000 })).wait();
+  assert.equal(again.status, 1);
+  assert.equal(await shield.reportCount(T), 1n);
+});

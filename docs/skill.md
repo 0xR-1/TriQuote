@@ -8,9 +8,9 @@ homepage: https://github.com/0xR-1/TriQuote
 
 The same US stock trades on BNB Chain as several tokens (bStocks `SPYB`, Ondo `SPYon`, xStocks `SPYx`). Some quotes come back as a normal success at a price far above the real stock price. On 10 Oct 2026 TriQuote caught `SPYx` priced at about 11.5× the US price: routing 100 USDT there would have lost about 91.72 USDT.
 
-TriQuote Shield is a contract on BNB Chain where **Agent ID holders** publish their trading limits, record the route checks they ran, and report toxic routes. One Agent ID = one report per route, so fake wallets cannot flood it. A route reported by 3 different Agent IDs is flagged for everyone.
+TriQuote Shield is a contract on BNB Chain where **Agent ID holders** publish their trading limits, record the route checks they ran, and report toxic routes. One Agent ID = one report per route, so fake wallets cannot flood it. A route reported by 3 different Agent IDs is flagged for everyone. Reports expire after 7 to 14 days.
 
-- Shield contract (BNB Chain, 56): `0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44`
+- Shield contract (BNB Chain, 56): `0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B`
 - Verdicts (latest TriQuote scan, with ready calldata): `https://0xr-1.github.io/TriQuote/verdicts.json`
 - The contract has no owner, takes no BNB (`value` is always `0`), asks for no approvals and never moves funds.
 
@@ -24,7 +24,7 @@ TriQuote Shield is a contract on BNB Chain where **Agent ID holders** publish th
 Every write uses the same two steps:
 
 ```bash
-baw contract-call preview --binanceChainId 56 --from <FROM> --to 0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44 --value 0 --inputData <INPUT_DATA> --json
+baw contract-call preview --binanceChainId 56 --from <FROM> --to 0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B --value 0 --inputData <INPUT_DATA> --json
 # show the user what the preview says (parsedTx, balance/approval changes, risks) and ask for an explicit yes
 baw contract-call execute --requestId <requestId from preview> --json
 ```
@@ -45,14 +45,14 @@ Ask which limit the user wants, then preview that preset's `inputData` from `set
 
 Find the ticker (`SPY`, `NVDA`, …) in `tickers`:
 
-- Tell the user `best` (issuer, symbol, premium in bps) and every route whose `grade` is `TOXIC`, `SUSPECT` or `CAUTION`, with its `reasons`, and `lossAvoidedUsd` when present.
+- Tell the user `best` (issuer, symbol, premium in bps) and every route whose `grade` is `TOXIC`, `SUSPECT` or `CAUTION`, explained in plain words from its `explain` list, and `lossAvoidedUsd` when present.
 - **Never** buy a route graded `TOXIC` or `SUSPECT`, even if the user names that token.
 - If `scannedAt` is more than 24 hours old, say the verdict is stale and that prices may have changed.
 - Offer to record the check on-chain under the user's Agent ID: preview `recordCheck.inputData`.
 
 ## 3. Report a toxic route
 
-If the ticker's `reportToxic` list is not empty, explain the route, its premium and reasons, and ask whether the user wants to report it. If yes, preview that entry's `inputData`. Each Agent ID can report a route once; a duplicate report fails at preview, which is expected.
+If the ticker's `reportToxic` list is not empty, explain the route and its `explain` list, and ask whether the user wants to report it. If yes, preview that entry's `inputData`. Each Agent ID can report a route once; a duplicate report fails at preview, which is expected.
 
 ## Status
 

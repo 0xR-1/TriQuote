@@ -7,6 +7,25 @@ export const BSC_RPC = process.env.TRIQUOTE_BSC_RPC || "https://bsc-dataseed.bnb
 export const GRADE_CODES = { SAFE: 0, CAUTION: 1, TOXIC: 2, SUSPECT: 3 };
 export const ROUTE_BLOCK_REASONS = ["ok", "toxic or suspect grade", "caution not allowed by shield", "premium above shield limit", "flagged by Agent ID holders"];
 
+export const REASON_TEXT = {
+  REF_PREMIUM: "priced above the real US stock price",
+  REF_DISCOUNT: "priced suspiciously far below the real US stock price",
+  ORACLE_DEVIATION: "disagrees with the on-chain price oracle",
+  PEER_OUTLIER: "far from the other issuers' prices for the same stock",
+  MULTIPLIER_MISMATCH: "token-to-share ratio does not match the issuer's multiplier"
+};
+
+export function explainRoute(quote, referencePrice) {
+  const pct = Math.abs((quote.premiumBps ?? 0) / 100);
+  return (quote.reasons ?? []).map((code) => {
+    const text = REASON_TEXT[code] ?? code;
+    if ((code === "REF_PREMIUM" || code === "REF_DISCOUNT") && pct) {
+      return `${text} by ${pct >= 100 ? `${(pct / 100 + 1).toFixed(1)}x` : `${pct.toFixed(1)}%`}${referencePrice ? ` (reference $${Number(referencePrice).toFixed(2)})` : ""}`;
+    }
+    return text;
+  });
+}
+
 const SELECTORS = {
   setShield: "0xae174c8d",
   recordCheck: "0x989ea877",
@@ -153,6 +172,9 @@ export function routeVerdict(quote, shield, flags) {
     return { allowed: false, reason: 3 };
   }
   if (flags?.[quote.address?.toLowerCase()]?.flagged) {
+    if (quote.grade === "SAFE") {
+      return { allowed: true, reason: 0, warning: "flagged by Agent ID holders, but the live check passed" };
+    }
     return { allowed: false, reason: 4 };
   }
   return { allowed: true, reason: 0 };
@@ -161,7 +183,7 @@ export function routeVerdict(quote, shield, flags) {
 export function applyShield(summary, shield, flags) {
   const quotes = (summary.quotes ?? []).map((quote) => {
     const verdict = routeVerdict(quote, shield, flags);
-    return { ...quote, shield: { ...verdict, why: verdict.reason === null ? null : ROUTE_BLOCK_REASONS[verdict.reason], reports: flags?.[quote.address?.toLowerCase()]?.reports ?? 0 } };
+    return { ...quote, shield: { ...verdict, why: verdict.reason === null || verdict.reason === 0 ? null : ROUTE_BLOCK_REASONS[verdict.reason], reports: flags?.[quote.address?.toLowerCase()]?.reports ?? 0 } };
   });
   const available = quotes.filter((quote) => quote.shield.allowed).sort((a, b) => b.sharesOut - a.sharesOut);
   return { ...summary, quotes, available, best: available[0] ?? null, shieldApplied: shield };
@@ -223,7 +245,8 @@ export function buildVerdicts(rows, { scannedAt, shield = shieldAddress() } = {}
         token: quote.address,
         grade: quote.suspect ? "SUSPECT" : quote.grade,
         premiumBps: Math.round(quote.premiumBps ?? 0),
-        reasons: quote.reasons ?? []
+        reasons: quote.reasons ?? [],
+        explain: explainRoute(quote, row.reference?.price)
       })),
       lossAvoidedUsd: row.maxLossAvoidedUsd ?? null,
       recordCheck: picked ? {
@@ -243,6 +266,7 @@ export function buildVerdicts(rows, { scannedAt, shield = shieldAddress() } = {}
         symbol: quote.symbol,
         premiumBps: Math.round(quote.premiumBps ?? 0),
         reasons: quote.reasons,
+        explain: explainRoute(quote, row.reference?.price),
         inputData: encodeReportToxic({ token: quote.address, premiumBps: quote.premiumBps, evidenceHash: fingerprint(evidenceOf(row, quote)) })
       }))
     };

@@ -131,7 +131,8 @@
           <li><b>Agent ID gate:</b> every write checks <span class="mono">balanceOf(msg.sender) &gt; 0</span> on the SPACE ID Agent ID registry <span class="mono">0x60B9…022F</span>.</li>
           <li><b>setShield</b>: publish your max premium and whether CAUTION routes are allowed.</li>
           <li><b>recordCheck</b>: a receipt of the route check, the grade and the premium, under your Agent ID.</li>
-          <li><b>reportToxic</b>: one report per Agent ID per token; 3 reports flag the route for every agent.</li>
+          <li><b>reportToxic</b>: one report per Agent ID per token; 3 reports flag the route for every agent. Reports expire after 7 to 14 days, so a route cannot stay blocked forever.</li>
+          <li><b>Anti-griefing:</b> a flag never overrides a live check. If TriQuote re-quotes a flagged route and it is SAFE within your limits, it is shown with a warning instead of blocked.</li>
         </ul>
       </div>
       <div class="box">
@@ -156,7 +157,7 @@
 <script>
 const RPC = 'https://bsc-dataseed.bnbchain.org';
 const SEL = { memberCount: '0x11aee380', totalChecks: '0x162e2264', totalToxicBlocked: '0xd7a3ee2b', totalReports: '0xb00eba4f', reportCount: '0x35ca0003' };
-let SHIELD = '0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44';
+let SHIELD = '0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -207,7 +208,7 @@ async function loadVerdicts(live) {
   const ticks = [...v.tickers].sort((a, b) => Math.min(...a.routes.map((r) => order[r.grade] ?? 3)) - Math.min(...b.routes.map((r) => order[r.grade] ?? 3)));
   $('rows').innerHTML = ticks.map((t) => {
     const routes = t.routes.map((r) => `<span class="pill ${esc(r.grade)}" title="${esc(r.reasons.join(', '))}">${esc(r.symbol)} ${esc(r.grade)}</span>`).join('') +
-      t.routes.filter((r) => r.grade !== 'SAFE').map((r) => `<div class="why">${esc(r.symbol)}: ${bps(r.premiumBps)} · ${esc(r.reasons.join(', '))}</div>`).join('');
+      t.routes.filter((r) => r.grade !== 'SAFE').map((r) => `<div class="why">${esc(r.symbol)}: ${esc((r.explain && r.explain.length ? r.explain : r.reasons).join('; '))}</div>`).join('');
     const best = t.best ? `${esc(t.best.symbol)} <span class="why">(${esc(t.best.issuer)}, ${bps(t.best.premiumBps)})</span>` : '<span class="why">none safe</span>';
     const reports = t.routes.filter((r) => (counts[r.token.toLowerCase()] ?? 0) > 0).map((r) => `${esc(r.symbol)}: ${counts[r.token.toLowerCase()]}${counts[r.token.toLowerCase()] >= 3 ? ' ⚑' : ''}`).join('<br>') || '<span class="why">none</span>';
     const actions = [`<button class="small" data-prompt="${esc(agentPrompt('check', t))}">Record check</button>`]

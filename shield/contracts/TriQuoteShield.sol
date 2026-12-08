@@ -26,8 +26,10 @@ contract TriQuoteShield {
     mapping(address => uint32) public checksBy;
     mapping(address => uint32) public toxicCaughtBy;
 
-    mapping(address => uint32) public reportCount;
-    mapping(address => mapping(address => bool)) public hasReported;
+    uint256 public constant REPORT_PERIOD = 7 days;
+
+    mapping(address => mapping(uint256 => uint32)) public reportsInPeriod;
+    mapping(address => mapping(address => uint256)) private _reportedPeriodPlusOne;
 
     mapping(address => bool) public isMember;
     uint32 public memberCount;
@@ -94,27 +96,44 @@ contract TriQuoteShield {
 
     function reportToxic(address token, int32 premiumBps, bytes32 evidenceHash) external onlyAgentId {
         if (token == address(0)) revert ZeroToken();
-        if (hasReported[token][msg.sender]) revert AlreadyReported();
-        hasReported[token][msg.sender] = true;
-        uint32 count;
+        if (hasReported(token, msg.sender)) revert AlreadyReported();
+        uint256 period = currentPeriod();
+        _reportedPeriodPlusOne[token][msg.sender] = period + 1;
         unchecked {
-            count = ++reportCount[token];
+            ++reportsInPeriod[token][period];
             ++totalReports;
         }
+        uint32 count = reportCount(token);
         emit ToxicReported(msg.sender, token, premiumBps, evidenceHash, count);
         if (count == FLAG_THRESHOLD) emit RouteFlagged(token, count);
     }
 
     function retractReport(address token) external {
-        if (!hasReported[token][msg.sender]) revert NotReported();
-        hasReported[token][msg.sender] = false;
-        uint32 count;
-        unchecked { count = --reportCount[token]; }
-        emit ReportRetracted(msg.sender, token, count);
+        uint256 stored = _reportedPeriodPlusOne[token][msg.sender];
+        if (!hasReported(token, msg.sender)) revert NotReported();
+        _reportedPeriodPlusOne[token][msg.sender] = 0;
+        unchecked { --reportsInPeriod[token][stored - 1]; }
+        emit ReportRetracted(msg.sender, token, reportCount(token));
+    }
+
+    function currentPeriod() public view returns (uint256) {
+        return block.timestamp / REPORT_PERIOD;
+    }
+
+    function reportCount(address token) public view returns (uint32) {
+        uint256 period = currentPeriod();
+        uint32 count = reportsInPeriod[token][period];
+        if (period > 0) count += reportsInPeriod[token][period - 1];
+        return count;
+    }
+
+    function hasReported(address token, address reporter) public view returns (bool) {
+        uint256 stored = _reportedPeriodPlusOne[token][reporter];
+        return stored != 0 && stored >= currentPeriod();
     }
 
     function isFlagged(address token) public view returns (bool) {
-        return reportCount[token] >= FLAG_THRESHOLD;
+        return reportCount(token) >= FLAG_THRESHOLD;
     }
 
     function shieldOf(address agent) public view returns (uint16 maxPremiumBps, bool allowCaution, bool custom, uint40 updatedAt) {

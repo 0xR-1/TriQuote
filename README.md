@@ -16,8 +16,8 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 |---|---|---|
 | `setShield(maxPremiumBps, allowCaution)` | Agent ID holder | Publishes the agent's trading limits. TriQuote `best` and `buy` enforce them before any route is used. |
 | `recordCheck(token, grade, premiumBps, usdtInCents, quoteHash)` | Agent ID holder | On-chain receipt of a pre-trade route check under the agent's identity, counting toxic routes caught. |
-| `reportToxic(token, premiumBps, evidenceHash)` | Agent ID holder | One report per Agent ID per route token. At 3 reports the route is flagged and TriQuote skips it for every agent. |
-| `retractReport(token)` | the reporter | Withdraws one's own report. |
+| `reportToxic(token, premiumBps, evidenceHash)` | Agent ID holder | One report per Agent ID per route token. At 3 active reports the route is flagged for every agent. Reports count for the 7-day period they were filed in and the next one, so they expire after 7 to 14 days and can be filed again. |
+| `retractReport(token)` | the reporter | Withdraws one's own active report. |
 | `routeAllowed(agent, token, grade, premiumBps)` | anyone (view) | The same rule TriQuote applies off-chain: grade, shield limits, community flag. |
 
 **Why Agent ID is the core, not a gate on the side.** Community flags only work if a vote cannot be bought. An Agent ID is one per user and non-transferable, so "3 reports from 3 Agent IDs" means three real agents saw the same toxic route. Without Agent ID the report system would be open to Sybil attacks and could not exist.
@@ -28,13 +28,25 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 2. TriQuote CLI: `triquote shield set --max-bps 100`, `triquote shield check SPY`, `triquote shield report SPY`, `triquote shield status`. Each write prints a preview; nothing is sent without `triquote shield execute <requestId> --confirm`.
 3. `triquote best` and `triquote buy` read the caller's shield and the community flags before routing (`--no-shield` to skip).
 
-**Deployment.** BNB Chain mainnet, `0x0d2C4238393828727255F50CA7F8B34Bf2ffbe44` (CREATE2 through the public deterministic deployer, from the project's Agentic Wallet; see [`shield/deployment.json`](shield/deployment.json)). Agent ID registry: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
+**Anti-griefing.** Three Agent IDs could try to flag a healthy route. Two limits stop that from doing lasting harm: reports expire after 7 to 14 days, and a flag never overrides a live check. When TriQuote re-quotes a flagged route and it grades `SAFE` within the caller's shield, the route stays usable and is shown with a warning. A flag only blocks routes that are already `CAUTION`. On-chain `routeAllowed` has no live quote, so it treats every flagged route as blocked; agents that only read the contract get the cautious answer.
+
+**Deployment.** BNB Chain mainnet, `0x1486a1a3F7e0e27A0735E8e1A6cA6867210f191B` (CREATE2 through the public deterministic deployer, from the project's Agentic Wallet; see [`shield/deployment.json`](shield/deployment.json)). Agent ID registry: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
 
 **Owner permissions: none.** No owner, admin, upgrade or pause. No payable function, so the contract cannot receive or hold BNB. No approvals, no transfers, no minting, no fees. Solidity 0.8.24, optimizer 200 runs, EVM `paris`, MIT.
 
 **Safety red lines.** No QR or pairing-code login on any page; the site only reads public chain data. Every write is a preview the user approves in their own wallet; the skill forbids executing without an explicit yes. No seed phrases, private keys, API secrets or pairing codes are collected. Agent ID is used for identity and Sybil resistance, never to look up other people's wallets by name. Trading pages carry a risk warning, and nothing promises a return. The name uses neither "Binance" nor "BNB".
 
-**Tests.** `cd shield && npm install && npm test`: 12 tests compile the contract and run it on a local chain with a stand-in Agent ID registry, including the real 10 Oct 2026 SPY quotes and a check that the CLI's dependency-free calldata matches the ABI encoder.
+**Tests.** `cd shield && npm install && npm test`: 13 tests compile the contract and run it on a local chain with a stand-in Agent ID registry, including report expiry, the real 10 Oct 2026 SPY quotes and a check that the CLI's dependency-free calldata matches the ABI encoder.
+
+
+**Known limitations.**
+- Route grades come from fixed thresholds (300 bps vs the reference and the oracle, 500 bps vs the issuer median) tuned on US off-hours data. They are not yet adjusted for market hours or per-stock volatility.
+- When the on-chain oracle itself is wrong, a healthy route can be held as `CAUTION`. TriQuote does not yet weight its price sources or detect which one is the outlier.
+- Verdicts are priced at the scan's order size (5 USDT by default). The best issuer at 5 USDT is not always the best at 100 USDT.
+- Ranking uses output only; gas and wallet fees are not yet netted out.
+- Buy only. There is no sell route yet.
+- The pricing engine runs where `baw` is signed in. Agents without the CLI use the published `docs/verdicts.json`, which is only as fresh as the last `triquote shield publish`.
+- Community flags are a 3-report threshold weighted equally. Reporter reputation is not yet taken into account.
 
 ---
 
