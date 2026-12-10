@@ -58,6 +58,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 - Route grades come from fixed thresholds (300 bps vs the reference and the oracle, 500 bps vs the issuer median) tuned on US off-hours data. They are not yet adjusted for market hours or per-stock volatility.
 - When the on-chain oracle itself is wrong, a healthy route can be held as `CAUTION`. TriQuote does not yet weight its price sources or detect which one is the outlier.
 - Verdicts are priced at the scan's order size (5 USDT by default). The best issuer at 5 USDT is not always the best at 100 USDT.
+- Joining needs Developer Mode on the Agentic Wallet. Without it Binance AI Pro can read verdicts but cannot make the Shield contract call.
 - A Binance Agentic Wallet keeps one signed-in session at a time. Signing in from Binance AI Pro signs the `baw` CLI out, and the other way round; run `baw auth signin` and `baw auth verify` again before using the CLI.
 - The reference price can itself be wrong or stale for some tickers. When every issuer of a stock is flagged the same way, the reference is the likely cause; TriQuote holds those routes rather than buying.
 - Ranking uses output only; gas and wallet fees are not yet netted out.
@@ -77,8 +78,11 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 4. Market-hours thresholds and gas/fee-aware ranking.
 5. A sell route, and a daily circuit breaker on real execution.
 6. Issuer contract risk checks (pause, blacklist, owner, upgradeability) per token.
-7. A hosted read-only verdict service so any agent can query TriQuote without running the CLI.
+7. Keyless scheduled scans: a daily GitHub Actions job that prices every route from public on-chain liquidity and the public reference feed, with no wallet session on any server, and republishes verdicts.json and the hosted dashboard. Only after its prices are validated against Agentic Wallet quotes.
 8. A public endpoint for the Agent Studio seller agent (Agent #2586) instead of testnet and localhost.
+9. Agent-side checks: the skill tells each agent to quote every issuer from its own Agentic Wallet right before buying and record the result with recordCheck, so every purchase is checked against live prices, on top of the published scan.
+10. Alerts: notify agents and users (Telegram, X) when a route they watch turns toxic or gets flagged on-chain.
+11. Integrations: a small SDK so other agents and aggregators call routeAllowed on the Shield contract before any tokenized-stock swap.
 
 ---
 
