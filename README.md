@@ -83,6 +83,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 9. Agent-side checks: the skill tells each agent to quote every issuer from its own Agentic Wallet right before buying and record the result with recordCheck, so every purchase is checked against live prices, on top of the published scan.
 10. Alerts: notify agents and users (Telegram, X) when a route they watch turns toxic or gets flagged on-chain.
 11. Integrations: a small SDK so other agents and aggregators call routeAllowed on the Shield contract before any tokenized-stock swap.
+12. One installable skill: merge the OpenClaw skill (skills/triquote/SKILL.md) and the Shield agent skill (docs/skill.md) into one TriQuote Shield skill for agent skill hubs such as Binance Skills Hub, so an agent installs it once and gets both live routing and the on-chain Shield.
 
 ---
 
