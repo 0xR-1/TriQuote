@@ -110,6 +110,10 @@ test('contract cannot receive BNB', async () => {
 
 test('reports expire after the report window and can be filed again', async () => {
   const T = '0x' + '33'.repeat(20);
+  const period = Number(await shield.REPORT_PERIOD());
+  const now = (await provider.getBlock('latest')).timestamp;
+  await provider.send('evm_increaseTime', [period - (now % period) + 3600]);
+  await provider.send('evm_mine', []);
   for (const i of [1, 2, 3]) await (await as(i).reportToxic(T, 5000, h)).wait();
   assert.equal(await shield.isFlagged(T), true);
   await fails(as(1).reportToxic(T, 5000, h));
