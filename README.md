@@ -253,6 +253,7 @@ flowchart TD
 | `snapshots/` | Recorded live scans for replay |
 | `test/router.test.js` | `node --test` suite built on the live 10 Oct 2026 SPY quotes and the 22 Dec 2026 NVDA multipliers |
 | `test/chain.test.js` | Calldata and decoding for the on-chain multiplier reads |
+| `test/snapshots.test.js` | Regression over every recorded live scan |
 | `public/index.html` | Dashboard UI (no external dependencies) |
 | `skills/triquote/SKILL.md` | OpenClaw skill: when to call TriQuote, routing rules, confirmed execution |
 | `shield/contracts/TriQuoteShield.sol` | Agent ID-gated on-chain shield: limits, check receipts, expiring toxic reports |
@@ -452,6 +453,8 @@ npm test
 ```
 
 `node --test` cases with no network: the live SPY quotes from 10 Oct 2026 (SPYx graded TOXIC for all four reasons, $4.57 loss avoided), the multiplier flipping the winner, a suspiciously cheap quote being held back, CAUTION being opt-in, the issuer-median signal abstaining when only two issuers are live, unavailable issuers never being routed, the on-chain multiplier winning over a stale API value, an Ondo pause holding a route back, the calldata and decoding of every on-chain read, and the Shield contract and client.
+
+`test/snapshots.test.js` replays every recorded live scan in [`snapshots/`](snapshots/) (Oct to Dec 2026, from 10 to 348 tickers each): every quote must regrade to the same grade, reasons and best route, the chosen route must always be the cheapest safe one, and `NVDAx` must be `TOXIC` in every scan where it was live. A change to the grading rules shows up as a failing scan, with the ticker and issuer it affects.
 
 ### Dashboard
 
