@@ -160,3 +160,51 @@ test("unavailable issuers are reported but never graded or routed", () => {
   assert.equal(summary.best.symbol, "TSLAon");
   assert.equal(summary.spreadBps, null);
 });
+
+test("an on-chain multiplier wins over a stale API multiplier", () => {
+  const items = [listing("ondo", "NVDAon", 1.0028331738274692), listing("xstocks", "NVDAx", 1), listing("bstocks", "NVDAB", 1.0019016117525381)];
+  const reference = {
+    referencePrice: 186,
+    referenceSource: "us-stock-last",
+    usStockPrice: 186,
+    oracleMedian: 186,
+    marketStatus: "regular",
+    oracleByIssuer: { xstocks: { multiplier: 1.0009180758490996, oraclePricePerShare: 186 } },
+    onchainByIssuer: { xstocks: { multiplier: 1.0028200945446666, paused: false, method: "multiplier()" } }
+  };
+  const summary = route({
+    ticker: "NVDA",
+    listings: items,
+    reference,
+    rawQuotes: items.map((item) => liveQuote(item, tokensFor(186, 1.0028200945446666)))
+  });
+  const nvdax = summary.quotes.find((quote) => quote.symbol === "NVDAx");
+  assert.equal(nvdax.multiplierSource, "onchain");
+  assert.equal(nvdax.multiplier, 1.0028200945446666);
+  assert.equal(nvdax.multiplierDriftBps, 0);
+  assert.ok(nvdax.apiMultiplierDriftBps > 18 && nvdax.apiMultiplierDriftBps < 20, `api drift was ${nvdax.apiMultiplierDriftBps}`);
+  assert.ok(Math.abs(nvdax.pricePerShare - 186) < 0.001);
+});
+
+test("a paused issuer multiplier holds the route back as CAUTION", () => {
+  const items = [listing("ondo", "AAPLon", 1.004), listing("bstocks", "AAPLB", 1)];
+  const reference = {
+    referencePrice: 330,
+    referenceSource: "us-stock-last",
+    usStockPrice: 330,
+    oracleMedian: 330,
+    marketStatus: "regular",
+    oracleByIssuer: {},
+    onchainByIssuer: { ondo: { multiplier: 1.004, paused: true, method: "getSValue(address)" } }
+  };
+  const summary = route({
+    ticker: "AAPL",
+    listings: items,
+    reference,
+    rawQuotes: [liveQuote(items[0], tokensFor(329.5, 1.004)), liveQuote(items[1], tokensFor(330.4, 1))]
+  });
+  const ondo = summary.quotes.find((quote) => quote.symbol === "AAPLon");
+  assert.equal(ondo.grade, GRADES.CAUTION);
+  assert.deepEqual(ondo.reasons, ["MULTIPLIER_PAUSED"]);
+  assert.equal(summary.best.symbol, "AAPLB");
+});

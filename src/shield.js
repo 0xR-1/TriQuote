@@ -12,7 +12,8 @@ export const REASON_TEXT = {
   REF_DISCOUNT: "priced suspiciously far below the real US stock price",
   ORACLE_DEVIATION: "disagrees with the on-chain price oracle",
   PEER_OUTLIER: "far from the other issuers' prices for the same stock",
-  MULTIPLIER_MISMATCH: "token-to-share ratio does not match the issuer's multiplier"
+  MULTIPLIER_MISMATCH: "token-to-share ratio does not match the issuer's multiplier",
+  MULTIPLIER_PAUSED: "issuer has paused the share multiplier for a corporate action"
 };
 
 export function explainRoute(quote, referencePrice) {

@@ -44,16 +44,21 @@ async function rawQuote(listing, usdtAmount) {
 
 export function enrichQuote(quote, listing, usdtAmount, reference) {
   const oracle = reference.oracleByIssuer?.[listing.issuer];
-  const multiplier = oracle?.multiplier ?? listing.multiplier;
-  const multiplierSource = oracle?.multiplier ? "dynamic" : "list";
+  const onchain = reference.onchainByIssuer?.[listing.issuer];
   const registryMultiplier = listing.multiplier;
-  const multiplierDriftBps = oracle?.multiplier ? Math.abs(toBps(oracle.multiplier, registryMultiplier) ?? 0) : 0;
+  const apiMultiplier = oracle?.multiplier ?? null;
+  const multiplier = onchain?.multiplier ?? apiMultiplier ?? registryMultiplier;
+  const multiplierSource = onchain?.multiplier ? "onchain" : apiMultiplier ? "dynamic" : "list";
+  const multiplierDriftBps = multiplierSource === "dynamic" ? Math.abs(toBps(apiMultiplier, registryMultiplier) ?? 0) : 0;
+  const apiMultiplierDriftBps = onchain?.multiplier ? Math.abs(toBps(apiMultiplier ?? registryMultiplier, onchain.multiplier) ?? 0) : null;
   const enriched = {
     ...quote,
     multiplier,
     multiplierSource,
     registryMultiplier,
     multiplierDriftBps,
+    apiMultiplierDriftBps,
+    multiplierPaused: Boolean(onchain?.paused),
     oraclePricePerShare: oracle?.oraclePricePerShare ?? null
   };
   if (!quote.available) {
@@ -98,6 +103,9 @@ export function assessQuotes(quotes, reference) {
     }
     if (signals.multiplierDriftBps > MULTIPLIER_MISMATCH_BPS) {
       reasons.push("MULTIPLIER_MISMATCH");
+    }
+    if (quote.multiplierPaused) {
+      reasons.push("MULTIPLIER_PAUSED");
     }
     const priceSignals = [signals.referenceBps, signals.oracleBps, signals.peerBps].filter((value) => value !== null).map(Math.abs);
     const extreme = priceSignals.length > 0 && Math.max(...priceSignals) > EXTREME_DEVIATION_BPS;

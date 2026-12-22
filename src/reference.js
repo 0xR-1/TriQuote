@@ -1,3 +1,5 @@
+import { readOnchainMultiplier } from "./chain.js";
+
 const RWA_DYNAMIC_URL = "https://www.binance.com/bapi/defi/v2/public/wallet-direct/buw/wallet/market/token/rwa/dynamic/ai";
 const BSC_CHAIN_ID = "56";
 const REQUEST_HEADERS = {
@@ -34,7 +36,16 @@ async function fetchDynamic(address) {
 }
 
 export async function getReference(listings) {
-  const dynamics = await Promise.all(listings.map((listing) => fetchDynamic(listing.address)));
+  const [dynamics, onchain] = await Promise.all([
+    Promise.all(listings.map((listing) => fetchDynamic(listing.address))),
+    Promise.all(listings.map((listing) => readOnchainMultiplier(listing)))
+  ]);
+  const onchainByIssuer = {};
+  listings.forEach((listing, index) => {
+    if (onchain[index]) {
+      onchainByIssuer[listing.issuer] = onchain[index];
+    }
+  });
   const oracleByIssuer = {};
   const oraclePerSharePrices = [];
   const stockPrices = [];
@@ -65,6 +76,7 @@ export async function getReference(listings) {
     referencePrice: usStockPrice ?? oracleMedian,
     referenceSource: usStockPrice ? "us-stock-last" : oracleMedian ? "oracle-median" : "none",
     marketStatus,
-    oracleByIssuer
+    oracleByIssuer,
+    onchainByIssuer
   };
 }

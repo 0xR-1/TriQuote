@@ -116,6 +116,7 @@ All numbers below were produced by TriQuote against BSC mainnet, for a 5 USDT or
 | **Same toxic route at 100 USDT** | A later live scan at a **100 USDT** order size priced `SPYx` at **$9,329 / share** vs a **$779.34** reference: routing there would lose **$91.72 of $100**. TriQuote blocked it again and routed to `SPYon`, 83 bps below the reference. |
 | **Four independent red flags on one quote** | TriQuote's grader marks that `SPYx` route `TOXIC` for `REF_PREMIUM`, `ORACLE_DEVIATION`, `PEER_OUTLIER` and `MULTIPLIER_MISMATCH` at the same time. In the 5 USDT scan of the 10-ticker watchlist it is the only quote that fails any check. |
 | **xStocks registry multipliers are stale** | For 8 of 10 xStocks tokens the registry multiplier (`1`) disagrees with the dynamic endpoint by up to **57 bps**. For every Ondo and bStocks token the two sources agree exactly. |
+| **Binance's xStocks multiplier lags the chain** | On 22 Dec 2026 `NVDAx` reported `multiplier()` = 1.002820 on-chain, while Binance's dynamic endpoint returned 1.000918 and the registry 1. Pricing with the API value was off by ~19 bps. The bStocks and Ondo on-chain values matched Binance exactly. |
 | **Multiplier flips the winner** | On SPY, META, QQQ and AAPL the issuer that returns the most *tokens* is **not** the issuer that returns the most *shares*. |
 | **Off-hours discount** | Best safe SPY route (`SPYon`) filled **74 bps below** the last US price. |
 | **Fragmented coverage** | Binance's registry lists **40 tickers on all three issuers** and **121 on at least two** on BSC. |
@@ -126,9 +127,9 @@ All numbers below were produced by TriQuote against BSC mainnet, for a 5 USDT or
 ## Features
 
 - **Cross-issuer radar** — scans a watchlist (or every multi-issuer ticker) and ranks by spread.
-- **Per-share normalization** — `pricePerShare = usdtIn / (tokensOut × multiplier)`, using the live multiplier from Binance.
+- **Per-share normalization** — `pricePerShare = usdtIn / (tokensOut × multiplier)`. The multiplier is read on-chain from each issuer's own contract: `multiplier()` on xStocks tokens, `uiMultiplier()` on bStocks tokens and `getSValue(token)` on Ondo's SyntheticSharesOracle (`0xF4Fd8a1B412633e10527454137A29Db7Aa35F15e`). Binance's dynamic endpoint and then the registry are fallbacks when the chain read fails.
 - **Reference price** — US last price from Binance's tokenized-securities API, falling back to the median oracle price per share.
-- **Multi-signal grading** — every quote is checked against three independent prices (US last price, on-chain oracle median, median of all issuers) plus agreement between Binance's two multiplier sources. Each quote gets a grade and the reasons behind it:
+- **Multi-signal grading** — every quote is checked against three independent prices (US last price, on-chain oracle median, median of all issuers) plus agreement between Binance's two multiplier sources when no on-chain multiplier is available, and Ondo's on-chain pause flag (`MULTIPLIER_PAUSED`, set while a corporate action is pending). Each quote gets a grade and the reasons behind it:
   - `SAFE` — no warning, routable.
   - `CAUTION` — exactly one warning; left out unless `--allow-caution` is passed.
   - `TOXIC` — two or more warnings, or one deviation above 2,000 bps, and overpriced; never routed, and the loss it would have caused is reported.
@@ -219,11 +220,13 @@ flowchart TD
 | `src/registry.js` | Fetches and caches the tokenized-stock registry, groups BSC listings by ticker |
 | `src/baw.js` | Thin wrapper over the `baw` CLI with latency measurement and order polling |
 | `src/reference.js` | Reference price, live multipliers and market status per issuer |
+| `src/chain.js` | On-chain multiplier reads over public BSC RPC (xStocks, bStocks, Ondo oracle) |
 | `src/router.js` | Quotes all issuers in parallel, normalizes, grades each quote with reasons, ranks routes (pure `assessQuotes` / `summarizeRoutes`) |
 | `src/cli.js` | `scan`, `best`, `buy` commands |
 | `src/server.js` | Local HTTP API + dashboard server, with `--replay` for recorded scans |
 | `snapshots/` | Recorded live scans for replay |
-| `test/router.test.js` | `node --test` suite built on the live 10 Oct 2026 SPY quotes |
+| `test/router.test.js` | `node --test` suite built on the live 10 Oct 2026 SPY quotes and the 22 Dec 2026 NVDA multipliers |
+| `test/chain.test.js` | Calldata and decoding for the on-chain multiplier reads |
 | `public/index.html` | Dashboard UI (no external dependencies) |
 | `skills/triquote/SKILL.md` | OpenClaw skill: when to call TriQuote, routing rules, confirmed execution |
 | `shield/contracts/TriQuoteShield.sol` | Agent ID-gated on-chain shield: limits, check receipts, expiring toxic reports |
@@ -422,7 +425,7 @@ SPY  ·  5 USDT  ·  2 safe / 3 live / 3 listed
 npm test
 ```
 
-Eight `node --test` cases, no dependencies and no network: the live SPY quotes from 10 Oct 2026 (SPYx graded TOXIC for all four reasons, $4.57 loss avoided), the multiplier flipping the winner, a suspiciously cheap quote being held back, CAUTION being opt-in, the issuer-median signal abstaining when only two issuers are live, and unavailable issuers never being routed.
+`node --test` cases with no network: the live SPY quotes from 10 Oct 2026 (SPYx graded TOXIC for all four reasons, $4.57 loss avoided), the multiplier flipping the winner, a suspiciously cheap quote being held back, CAUTION being opt-in, the issuer-median signal abstaining when only two issuers are live, unavailable issuers never being routed, the on-chain multiplier winning over a stale API value, an Ondo pause holding a route back, the calldata and decoding of every on-chain read, and the Shield contract and client.
 
 ### Dashboard
 
@@ -454,7 +457,8 @@ We prefer to state these plainly:
 - **The issuer-median signal needs three live issuers.** With only two, a median cannot tell which one is wrong, so that signal abstains and grading relies on the reference, the oracle and the multiplier check.
 - **A disagreeing oracle can hold back a sound route.** `ORACLE_DEVIATION` fires when a quote is more than 300 bps from the on-chain oracle median, even if it sits close to the US price. If the oracle is the outlier, TriQuote stays conservative and marks the route `CAUTION` instead of guessing which source is wrong; `--allow-caution` routes it anyway.
 - **Off-hours reference.** When the US market is closed the reference is the *last* US price, so a genuine weekend move can look like a premium or discount.
-- **Two sources disagree on multipliers.** For xStocks the registry and the dynamic endpoint differ by up to 57 bps. TriQuote prices with the dynamic value and raises `MULTIPLIER_MISMATCH` when they disagree by more than 50 bps.
+- **Multipliers depend on a public RPC.** TriQuote reads multipliers from the chain through `TRIQUOTE_BSC_RPC` (default `bsc-dataseed.bnbchain.org`). If that read fails it falls back to Binance's dynamic endpoint, where the xStocks value can lag the chain, and raises `MULTIPLIER_MISMATCH` when the endpoint and the registry disagree by more than 50 bps.
+- **bStocks pending multipliers are not read yet.** bStocks tokens expose the current `uiMultiplier()`; a scheduled next value is not taken into account.
 - **Fees and gas are not in the ranking.** `baw market-order quote` returns the output amount and slippage only; it does not break out gas or wallet trading fees. Every route is bought from the same wallet on the same chain, so TriQuote ranks on quoted output alone.
 - **Unknown issuer types ignored.** The registry also returned `type` values `4` and `9`, which are undocumented; TriQuote only routes types 1 (Ondo), 2 (xStocks) and 3 (bStocks).
 - **Buy only.** There is no sell or rebalance route yet.
