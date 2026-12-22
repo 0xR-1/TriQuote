@@ -55,7 +55,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 
 ### Known limitations (Shield and grading)
 
-- Route grades come from fixed thresholds (300 bps vs the reference and the oracle, 500 bps vs the issuer median) tuned on US off-hours data. They are not yet adjusted for market hours or per-stock volatility.
+- Route grades come from fixed thresholds (300 bps vs the reference and the oracle, 500 bps vs the issuer median). In the recorded scans, quotes confirmed by a second issuer within 1% stayed within about 75 to 110 bps of the reference in 90% of cases and within about 125 bps at most, in every session, so 300 bps leaves room for normal noise. Regular-hours quotes were not calmer than off-hours ones (90% within 112 bps, the widest of all sessions), so a tighter market-hours threshold is not supported by the data so far. Only 40 such regular-hours quotes were recorded; this is re-checked as more scans come in. Per-stock volatility is not taken into account.
 - When the on-chain oracle itself is wrong, a healthy route can be held as `CAUTION`. TriQuote does not yet weight its price sources or detect which one is the outlier.
 - Verdicts are priced at the scan's order size (5 USDT by default). The best issuer at 5 USDT is not always the best at 100 USDT.
 - Joining needs Developer Mode on the Agentic Wallet. Without it Binance AI Pro can read verdicts but cannot make the Shield contract call.
@@ -482,7 +482,7 @@ We prefer to state these plainly:
 
 - **Execution runs locally.** Quoting and execution go through the `baw` CLI, which needs a signed-in Agentic Wallet session on the same machine. The Shield site, the published verdicts and a replay of the latest scan are hosted on GitHub Pages.
 - **Quotes are indicative, not firm.** The executed price can differ from the quote within the slippage cap (1% by default).
-- **The thresholds are heuristics.** 300 bps vs reference/oracle, 500 bps vs the issuer median, 50 bps of multiplier disagreement and 2,000 bps "extreme" are tuned to catch broken off-hours routes, not ordinary premiums or weekend discounts. They are not yet tightened for market hours.
+- **The thresholds are heuristics.** 300 bps vs reference/oracle, 500 bps vs the issuer median, 50 bps of multiplier disagreement and 2,000 bps "extreme" are tuned to catch broken off-hours routes, not ordinary premiums or weekend discounts. The recorded scans do not support a tighter threshold during market hours (see the Shield limitations above).
 - **The issuer-median signal needs three live issuers.** With only two, a median cannot tell which one is wrong, so that signal abstains and grading relies on the reference, the oracle and the multiplier check.
 - **A disagreeing oracle can hold back a sound route.** `ORACLE_DEVIATION` fires when a quote is more than 300 bps from the on-chain oracle median, even if it sits close to the US price. If the oracle is the outlier, TriQuote stays conservative and marks the route `CAUTION` instead of guessing which source is wrong; `--allow-caution` routes it anyway.
 - **Off-hours reference.** When the US market is closed the reference is the *last* US price, so a genuine weekend move can look like a premium or discount.
