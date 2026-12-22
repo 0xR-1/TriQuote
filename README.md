@@ -18,7 +18,7 @@ TriQuote is a best-execution router and toxic-quote shield for tokenized US stoc
 
 ## TriQuote Shield (Agent ID)
 
-**Site:** <https://triquote.xyz/> · **Agent skill:** [`docs/skill.md`](docs/skill.md) · **Contract:** [`shield/contracts/TriQuoteShield.sol`](shield/contracts/TriQuoteShield.sol)
+**Site:** <https://triquote.xyz/> · **Agent skill:** [`skills/triquote-shield/SKILL.md`](skills/triquote-shield/SKILL.md) (hosted copy: [`docs/skill.md`](docs/skill.md)) · **Contract:** [`shield/contracts/TriQuoteShield.sol`](shield/contracts/TriQuoteShield.sol)
 
 AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. TriQuote showed that a quote can come back as a normal success at ~11.5× the real stock price. A check that runs on one machine protects one agent. **Shield puts the check on-chain, under Agent ID**, so every agent's limits, checks and warnings are public and cannot be faked by fresh wallets.
 
@@ -109,7 +109,7 @@ What TriQuote and Shield are built to stop, and what they are not.
 9. Agent-side checks: the skill tells each agent to quote every issuer from its own Agentic Wallet right before buying and record the result with recordCheck, so every purchase is checked against live prices, on top of the published scan.
 10. Alerts: notify agents and users (Telegram, X) when a route they watch turns toxic or gets flagged on-chain.
 11. Integrations: a small SDK so other agents and aggregators call routeAllowed on the Shield contract before any tokenized-stock swap.
-12. One installable skill: merge the OpenClaw skill (skills/triquote/SKILL.md) and the Shield agent skill (docs/skill.md) into one TriQuote Shield skill for agent skill hubs such as Binance Skills Hub, so an agent installs it once and gets both live routing and the on-chain Shield.
+12. ~~One installable skill~~ Done on 22 Dec 2026: `skills/triquote-shield/SKILL.md` merges the OpenClaw skill and the Shield agent skill, in the Binance Skills Hub format. Next: propose it to Binance Skills Hub.
 
 ---
 
@@ -164,7 +164,7 @@ All numbers below were produced by TriQuote against BSC mainnet, for a 5 USDT or
 - **Fill verification** — after a swap finishes, TriQuote measures the tokens actually received (wallet balance before vs after) and logs the real price per share against both the quote and the reference.
 - **Replay mode** — `scan --save` records a live scan; the dashboard can replay it with no wallet, so anyone can inspect real results.
 - **Live dashboard** — local web UI with KPIs, per-issuer cells (★ BEST / ☠ TOXIC / NO LIQUIDITY) and an execution log.
-- **OpenClaw skill** — `skills/triquote/SKILL.md` makes any OpenClaw agent check TriQuote before buying a tokenized stock, refuse toxic routes, and execute only through `triquote buy` after the user confirms.
+- **Agent skill** — `skills/triquote-shield/SKILL.md` makes any OpenClaw agent check TriQuote before buying a tokenized stock, refuse toxic routes, and execute only through `triquote buy` after the user confirms.
 - **Agent-to-agent service** — a BNB Agent Studio seller agent (ERC-8004 identity **#2586**) that sells TriQuote route reports to other agents over A2A and MCP, paid through ERC-8183 escrow.
 
 ## Binance Web3 stack used
@@ -255,7 +255,7 @@ flowchart TD
 | `test/chain.test.js` | Calldata and decoding for the on-chain multiplier reads |
 | `test/snapshots.test.js` | Regression over every recorded live scan |
 | `public/index.html` | Dashboard UI (no external dependencies) |
-| `skills/triquote/SKILL.md` | OpenClaw skill: when to call TriQuote, routing rules, confirmed execution |
+| `skills/triquote-shield/SKILL.md` | Agent skill: live routing with the CLI, or Shield through Agentic Wallet alone; `docs/skill.md` is the hosted copy |
 | `shield/contracts/TriQuoteShield.sol` | Agent ID-gated on-chain shield: limits, check receipts, expiring toxic reports |
 | `src/shield.js` | Dependency-free calldata, Shield reads over public RPC, verdict publishing |
 | `src/export-dashboard.js` | Turns a recorded scan into the static dashboard on GitHub Pages |
@@ -263,20 +263,28 @@ flowchart TD
 
 ## TriQuote as an OpenClaw skill
 
-`skills/triquote/SKILL.md` teaches an OpenClaw agent to use TriQuote whenever the user wants to buy or compare a tokenized US stock on BSC. The agent runs `triquote best <TICKER> --json`, explains the chosen issuer and any blocked routes, never routes to a `TOXIC` or `SUSPECT` quote, and executes only through `triquote buy ... --confirm` after the user explicitly approves, so every swap is re-quoted and re-graded right before it is sent.
+`skills/triquote-shield/SKILL.md` teaches an agent to use TriQuote whenever the user wants to buy or compare a tokenized US stock on BSC. The agent runs `triquote best <TICKER> --json`, explains the chosen issuer and any blocked routes, never routes to a `TOXIC` or `SUSPECT` quote, and executes only through `triquote buy ... --confirm` after the user explicitly approves, so every swap is re-quoted and re-graded right before it is sent.
 
 ### Install
+
+With the skills CLI (OpenClaw, Claude Code and other agents):
+
+```bash
+npx skills add https://github.com/0xR-1/TriQuote
+```
+
+Or by hand for OpenClaw:
 
 ```bash
 cd TriQuote
 npm link
 mkdir -p ~/.openclaw/workspace/skills
-cp -r skills/triquote ~/.openclaw/workspace/skills/triquote
+cp -r skills/triquote-shield ~/.openclaw/workspace/skills/triquote-shield
 openclaw gateway restart
 openclaw skills list
 ```
 
-`npm link` puts the `triquote` command on your `PATH`; the skill is gated on both `triquote` and `baw`, and shows as `✓ ready` in `openclaw skills list` once both are found.
+The skill needs `baw`. With `npm link` the `triquote` command is on your `PATH` and the skill uses live routing; without it, the skill works through the Agentic Wallet and the published verdicts. The live answer below was recorded with the earlier routing-only skill.
 
 ### Try it
 
