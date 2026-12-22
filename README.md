@@ -109,7 +109,7 @@ What TriQuote and Shield are built to stop, and what they are not.
 9. Agent-side checks: the skill tells each agent to quote every issuer from its own Agentic Wallet right before buying and record the result with recordCheck, so every purchase is checked against live prices, on top of the published scan.
 10. Alerts: notify agents and users (Telegram, X) when a route they watch turns toxic or gets flagged on-chain.
 11. Integrations: a small SDK so other agents and aggregators call routeAllowed on the Shield contract before any tokenized-stock swap.
-12. ~~One installable skill~~ Done on 22 Dec 2026: `skills/triquote-shield/SKILL.md` merges the OpenClaw skill and the Shield agent skill, in the Binance Skills Hub format. Next: propose it to Binance Skills Hub.
+12. ~~One installable skill~~ Done on 22 Dec 2026: `skills/triquote-shield/SKILL.md` merges the OpenClaw skill and the Shield agent skill, in the Binance Skills Hub format. Install with `npx skills add https://github.com/0xR-1/TriQuote`. Proposed to Binance Skills Hub in [binance/binance-skills-hub#452](https://github.com/binance/binance-skills-hub/pull/452), awaiting review.
 
 ---
 
