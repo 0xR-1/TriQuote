@@ -63,7 +63,7 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 - The reference price can itself be wrong or stale for some tickers. When every issuer of a stock is flagged the same way, the reference is the likely cause; TriQuote holds those routes rather than buying.
 - Ranking uses output only; gas and wallet fees are not yet netted out.
 - Buy only. There is no sell route yet.
-- The pricing engine runs where `baw` is signed in. Agents without the CLI use the published `docs/verdicts.json`, which is only as fresh as the last `triquote shield publish`.
+- The pricing engine runs where `baw` is signed in. Agents without the CLI use the published `docs/verdicts.json`, which is only as fresh as the last `triquote shield publish`. The public Web3 Trading API cannot replace `baw` yet: it does not return the Ondo RFQ route (see Roadmap item 7). It does refuse to quote an empty xStocks route (`40374 Insufficient liquidity`) where `baw` returns a toxic quote as `success`.
 - Community flags are a 3-report threshold weighted equally. Reporter reputation is not yet taken into account.
 - The flag threshold (3 reports) is fixed in the deployed contract and cannot be changed. TriQuote softens it off-chain with the live-check override, but agents that only call `routeAllowed` treat every flagged route as blocked.
 - A report stores only a hash of its evidence. The contract cannot check that the evidence is true; TriQuote re-quotes the route itself before acting on it.
@@ -101,10 +101,10 @@ What TriQuote and Shield are built to stop, and what they are not.
 1. Size-aware routing: quote each issuer at 5, 50 and 100 USDT and pick the route for the real order size.
 2. Reputation-weighted reports: weight each Agent ID's report by its history of checks that matched later live quotes.
 3. Oracle outlier detection: when `ORACLE_DEVIATION` fires, compare the oracle with the other sources to find which one is off, instead of holding the route.
-4. Market-hours thresholds and gas/fee-aware ranking.
+4. Gas/fee-aware ranking. (Market-hours thresholds were checked against the recorded scans on 22 Dec 2026 and are not needed so far; see the limitations above.)
 5. A sell route, and a daily circuit breaker on real execution.
 6. Issuer contract risk checks (pause, blacklist, owner, upgradeability) per token.
-7. Keyless scheduled scans: a daily GitHub Actions job that prices every route from public on-chain liquidity and the public reference feed, with no wallet session on any server, and republishes verdicts.json and the hosted dashboard. Only after its prices are validated against Agentic Wallet quotes.
+7. Scheduled scans without a wallet session: a daily GitHub Actions job that republishes verdicts.json and the hosted dashboard. Validated on 22 Dec 2026 against the Binance Web3 Trading API (`GET /api/v1/dex/aggregator/quote`, API key only, no wallet session): bStocks matched Agentic Wallet within ~0.2%, but for Ondo the API returned only a small PancakeSwap V3 pool (NVDAon at $136.54 for 6 USDT and $138.23 for 100 USDT, against $133.50 from `baw` at the same moment), not the RFQ route the wallet uses. Scheduling waits until the API returns the same Ondo routes, otherwise the published best route would be wrong.
 8. A public endpoint for the Agent Studio seller agent (Agent #2586) instead of testnet and localhost.
 9. Agent-side checks: the skill tells each agent to quote every issuer from its own Agentic Wallet right before buying and record the result with recordCheck, so every purchase is checked against live prices, on top of the published scan.
 10. Alerts: notify agents and users (Telegram, X) when a route they watch turns toxic or gets flagged on-chain.
