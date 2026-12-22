@@ -70,6 +70,32 @@ AI agents now buy tokenized stocks on BNB Chain from Binance Agentic Wallets. Tr
 - The Shield contract has not had an external security audit. It holds no funds, has no owner and makes no external calls other than the Agent ID `balanceOf` read.
 - The ERC-8183 seller agent (Agent #2586, `triquoteagent/`) from the earlier hackathon still runs on testnet and localhost only.
 
+### Threat model
+
+What TriQuote and Shield are built to stop, and what they are not.
+
+**In scope**
+
+| Threat | What happens | How it is handled |
+|---|---|---|
+| Toxic quote | A route returns `success` at many times the real price (stale or empty pool). | Every quote is graded against the US price, the on-chain oracle and the other issuers; two warnings or one extreme deviation make it `TOXIC`, and it is never routed. |
+| Stale share multiplier | A wrong token-to-share ratio misprices every quote for that token. | The multiplier is read on-chain from each issuer (`multiplier()`, `uiMultiplier()`, Ondo `getSValue`). Binance's API and registry are only fallbacks. |
+| Corporate action in progress | Ondo pauses a multiplier during a split or similar event. | `MULTIPLIER_PAUSED` holds the route as `CAUTION`. |
+| Fake consensus | Fresh wallets mass-report a route. | Only Agent ID holders can write; one report per Agent ID per route token; Agent ID is one per user and non-transferable. |
+| Griefing a healthy route | Three Agent IDs flag a route that is fine. | Reports expire after 7 to 14 days, and a flag never overrides a live `SAFE` check inside the caller's limits. |
+| Prompt-injected or careless agent | An agent tries to spend more, or to call another contract. | `buy` is capped at 5 USDT in code and needs `--confirm`; every Shield write is a preview the user approves; Agentic Wallet only calls a contract address the user gave. |
+| Contract abuse | Someone tries to drain or take over Shield. | No owner, no upgrade, no payable function, no approvals or transfers; nothing to drain. |
+
+**Out of scope (not prevented)**
+
+- **Moves between quote and fill.** A route that is safe when quoted can fill worse. The slippage cap (1% by default, 5% maximum) is the only limit; there is no MEV protection.
+- **Wrong sources that agree.** If the US price, the oracle and every issuer are wrong the same way, grading has nothing honest to compare against. TriQuote holds routes when every issuer is flagged, but it cannot detect a shared bad reference.
+- **A dishonest RPC.** Multipliers and Shield reads come from `TRIQUOTE_BSC_RPC`. A lying node could return a wrong multiplier; the price checks would usually expose it as a deviation, but there is no second node to cross-check.
+- **A compromised wallet session or machine.** Whoever controls the signed-in `baw` session can trade. Spending limits must also be set in the Binance app.
+- **Trust in the publisher.** `docs/verdicts.json` is published by this repository and is only as fresh as its `scannedAt`. Agents that read it trust the publisher; agents that run TriQuote themselves do not have to.
+- **Report evidence.** A report stores a hash of its evidence; the contract cannot check that the evidence is true.
+- **Issuer and custody risk.** Whether an issuer actually holds the underlying shares is outside what quotes can show.
+
 ### Roadmap
 
 1. Size-aware routing: quote each issuer at 5, 50 and 100 USDT and pick the route for the real order size.
